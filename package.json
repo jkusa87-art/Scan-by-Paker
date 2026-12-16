@@ -1,7 +1,7 @@
 {
   "name": "scan-by-paker",
   "productName": "Prosty Skan by Paker",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Prosty Skan by Paker – prosty program do skanowania dokumentów",
   "main": "src/main.js",
   "author": "jkusa87-art",

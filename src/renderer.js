@@ -1,4 +1,5 @@
 const $ = (id) => document.getElementById(id);
+let T = (s) => s;
 let S = {};                 // ustawienia
 let previewImg = null;      // { dataUrl }
 let region = null;          // {x,y,w,h} ułamki 0..1 na podglądzie
@@ -13,6 +14,23 @@ function setBusy(on, text) {
 }
 
 // ---------- ustawienia ----------
+function translateDom() {
+  T = I18N.make(S.lang || 'pl');
+  document.documentElement.lang = S.lang || 'pl';
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  const nodes = []; while (w.nextNode()) nodes.push(w.currentNode);
+  for (const n of nodes) {
+    if (n.__pl === undefined) n.__pl = n.nodeValue;
+    const t = n.__pl.trim(); if (!t) continue;
+    const tr = T(t); n.nodeValue = n.__pl.replace(t, tr);
+  }
+  for (const el of document.querySelectorAll('[title]')) {
+    if (el.__plTitle === undefined) el.__plTitle = el.getAttribute('title');
+    el.setAttribute('title', T(el.__plTitle));
+  }
+  const name = S.lang === 'pl' ? 'Prosty Skan by Paker' : 'Simple Scan by Paker';
+  $('appName').textContent = name; document.title = name;
+}
 function applyTheme() { document.documentElement.dataset.theme = S.theme || 'auto'; }
 function bindSetting(id, key, type = 'value') {
   const el = $(id);
@@ -37,29 +55,29 @@ function refreshUi() {
 
 // ---------- skanery ----------
 async function loadScanners(selectId) {
-  $('scannerMsg').textContent = 'Szukam skanerów…'; $('scannerMsg').className = 'hint';
+  $('scannerMsg').textContent = T('Szukam skanerów…'); $('scannerMsg').className = 'hint';
   const r = await window.api.listScanners();
   const sel = $('scanner'); sel.innerHTML = '';
   if (!r.ok) { $('scannerMsg').textContent = r.error; $('scannerMsg').className = 'hint err'; return; }
   if (!r.list.length) {
-    $('scannerMsg').textContent = 'Nie znaleziono skanera. Włącz urządzenie, podłącz je i kliknij ⟳.';
+    $('scannerMsg').textContent = T('Nie znaleziono skanera. Włącz urządzenie, podłącz je i kliknij ⟳.');
     $('scannerMsg').className = 'hint err'; return;
   }
   for (const s of r.list) { const o = document.createElement('option'); o.value = s.id; o.textContent = s.name; sel.appendChild(o); }
   const want = selectId || S.lastScanner;
   if (want && r.list.some(s => s.id === want)) sel.value = want;
   S = await window.api.setSettings({ lastScanner: sel.value });
-  $('scannerMsg').textContent = `Znaleziono: ${r.list.length}`;
+  $('scannerMsg').textContent = T('Znaleziono: {0}', r.list.length);
 }
 
 // ---------- widok ----------
 function showView() {
   const frame = $('frame'), empty = $('empty'), img = $('view');
   let src = null, info = '';
-  if (viewing === 'preview' && previewImg) { src = previewImg.dataUrl; info = 'Podgląd – zaznacz myszką obszar do zeskanowania'; }
+  if (viewing === 'preview' && previewImg) { src = previewImg.dataUrl; info = T('Podgląd – zaznacz myszką obszar do zeskanowania'); }
   else if (typeof viewing === 'number' && pages[viewing]) {
     const p = pages[viewing]; src = p.dataUrl;
-    info = `Strona ${viewing + 1} z ${pages.length} · ${p.w}×${p.h} px · ${p.dpi} DPI`;
+    info = T('Strona {0} z {1} · {2}×{3} px · {4} DPI', viewing + 1, pages.length, p.w, p.h, p.dpi);
   }
   empty.hidden = !!src; frame.hidden = !src;
   if (src) {
@@ -88,15 +106,15 @@ function renderPages() {
     else { thumb = document.createElement('img'); thumb.src = p.dataUrl; if (p.rotation) thumb.style.transform = `rotate(${p.rotation}deg)`; }
     const m = document.createElement('div'); m.className = 'meta';
     m.innerHTML = p.kind === 'pdf'
-      ? `<b></b>${p.pageCount} str.` : `<b>Strona ${i + 1}</b>${p.dpi} DPI`;
+      ? `<b></b>${T('{0} str.', p.pageCount)}` : `<b>${T('Strona {0}', i + 1)}</b>${p.dpi} DPI`;
     if (p.kind === 'pdf') m.querySelector('b').textContent = p.name;
     const ord = document.createElement('div'); ord.className = 'ord';
-    const up = document.createElement('button'); up.textContent = '▲'; up.title = 'Przesuń wyżej';
-    const dn = document.createElement('button'); dn.textContent = '▼'; dn.title = 'Przesuń niżej';
+    const up = document.createElement('button'); up.textContent = '▲'; up.title = T('Przesuń wyżej');
+    const dn = document.createElement('button'); dn.textContent = '▼'; dn.title = T('Przesuń niżej');
     up.onclick = (e) => { e.stopPropagation(); movePage(i, -1); };
     dn.onclick = (e) => { e.stopPropagation(); movePage(i, 1); };
     ord.append(up, dn);
-    const x = document.createElement('button'); x.className = 'x'; x.textContent = '✕'; x.title = 'Usuń z listy';
+    const x = document.createElement('button'); x.className = 'x'; x.textContent = '✕'; x.title = T('Usuń z listy');
     x.onclick = (e) => { e.stopPropagation(); pages.splice(i, 1);
       if (viewing === i) viewing = 'preview';
       else if (typeof viewing === 'number' && viewing > i) viewing--;
@@ -119,7 +137,7 @@ async function addFiles() {
   for (const f of list) if (f.kind !== 'error') pages.push(f);
   showView();
   const added = list.length - errs.length;
-  status(errs.length ? `Dodano: ${added}. Nie udało się otworzyć: ${errs.map(e => e.name).join(', ')}` : `Dodano plików: ${added}. Ustaw kolejność strzałkami i kliknij Zapisz.`, errs.length ? 'err' : 'ok');
+  status(errs.length ? T('Dodano: {0}. Nie udało się otworzyć: {1}', added, errs.map(e => e.name).join(', ')) : T('Dodano plików: {0}. Ustaw kolejność strzałkami i kliknij Zapisz.', added), errs.length ? 'err' : 'ok');
   if (pages.some(p => p.kind === 'pdf') && S.format !== 'pdf') {
     S = await window.api.setSettings({ format: 'pdf' }); $('format').value = 'pdf'; refreshUi();
   }
@@ -145,7 +163,7 @@ async function addFiles() {
     if (!start) return; start = null;
     if (region && (region.w < 0.02 || region.h < 0.02)) region = null;
     drawSelection();
-    status(region ? 'Zaznaczono obszar – kliknij Skanuj, aby zeskanować tylko ten fragment.' : '');
+    status(region ? T('Zaznaczono obszar – kliknij Skanuj, aby zeskanować tylko ten fragment.') : '');
   });
   window.addEventListener('resize', drawSelection);
   $('view').addEventListener('load', drawSelection);
@@ -156,59 +174,62 @@ function scanOpts(extra = {}) {
   return { deviceId: $('scanner').value, dpi: S.dpi, mode: S.mode, source: S.source, region: null, ...extra };
 }
 async function doPreview() {
-  if (!$('scanner').value) return status('Najpierw wybierz skaner.', 'err');
-  setBusy(true, 'Podgląd…'); $('frame').hidden = false; $('empty').hidden = true;
-  status('Skanuję podgląd…');
+  if (!$('scanner').value) return status(T('Najpierw wybierz skaner.'), 'err');
+  setBusy(true, T('Podgląd…')); $('frame').hidden = false; $('empty').hidden = true;
+  status(T('Skanuję podgląd…'));
   const r = await window.api.scan(scanOpts({ dpi: 75, mode: 'color', region: null }));
   setBusy(false);
   if (!r.ok) { status(r.error, 'err'); showView(); return; }
   previewImg = { dataUrl: r.dataUrl }; region = null; viewing = 'preview'; showView();
-  status('Podgląd gotowy. Możesz zaznaczyć obszar myszką.', 'ok');
+  status(T('Podgląd gotowy. Możesz zaznaczyć obszar myszką.'), 'ok');
 }
 async function doScan() {
-  if (!$('scanner').value) return status('Najpierw wybierz skaner.', 'err');
-  setBusy(true, 'Skanowanie…'); $('frame').hidden = false; $('empty').hidden = true;
-  status('Skanuję…');
+  if (!$('scanner').value) return status(T('Najpierw wybierz skaner.'), 'err');
+  setBusy(true, T('Skanowanie…')); $('frame').hidden = false; $('empty').hidden = true;
+  status(T('Skanuję…'));
   const r = await window.api.scan(scanOpts({ region: region }));
   setBusy(false);
   if (!r.ok) { status(r.error, 'err'); showView(); return; }
   pages.push({ dataUrl: r.dataUrl, dpi: S.dpi, mode: S.mode, rotation: 0, w: r.width, h: r.height });
   viewing = pages.length - 1; showView();
-  if (S.autoSave) { await doSave(true); } else status(`Zeskanowano stronę ${pages.length}. Zeskanuj kolejną lub zapisz.`, 'ok');
+  if (S.autoSave) { await doSave(true); } else status(T('Zeskanowano stronę {0}. Zeskanuj kolejną lub zapisz.', pages.length), 'ok');
 }
 async function doSave(clearAfter = false) {
   if (!pages.length) return;
-  status('Zapisuję…');
+  status(T('Zapisuję…'));
   const r = await window.api.savePages(pages);
   if (!r.ok) return status(r.error, 'err');
   const names = r.files.map(f => f.split(/[\\/]/).pop()).join(', ');
-  status(`Zapisano w folderze ${r.folder}: ${names}`, 'ok');
-  if (clearAfter || confirmClear()) { pages = []; viewing = previewImg ? 'preview' : 'preview'; showView(); status(`Zapisano w folderze ${r.folder}: ${names}`, 'ok'); }
+  status(T('Zapisano w folderze {0}: {1}', r.folder, names), 'ok');
+  if (clearAfter || confirmClear()) { pages = []; viewing = previewImg ? 'preview' : 'preview'; showView(); status(T('Zapisano w folderze {0}: {1}', r.folder, names), 'ok'); }
 }
 function confirmClear() { return true; } // po zapisie lista jest czyszczona, żeby nie zapisać dwa razy
 
 function rotate(dir) {
-  if (typeof viewing !== 'number') return status('Obracanie działa na zeskanowanych stronach.');
+  if (typeof viewing !== 'number') return status(T('Obracanie działa na zeskanowanych stronach.'));
   const p = pages[viewing]; p.rotation = (((p.rotation || 0) + dir * 90) % 360 + 360) % 360; showView();
 }
 
 window.addEventListener('DOMContentLoaded', async () => {
   S = await window.api.getSettings();
+  translateDom();
   bindSetting('source', 'source'); bindSetting('mode', 'mode'); bindSetting('dpi', 'dpi');
   bindSetting('format', 'format'); bindSetting('quality', 'jpegQuality');
   bindSetting('namePattern', 'namePattern'); bindSetting('autoSave', 'autoSave', 'check');
   bindSetting('pdfMulti', 'pdfMulti', 'check'); bindSetting('openAfterSave', 'openAfterSave', 'check');
   bindSetting('theme', 'theme');
+  $('language').value = S.language || 'auto';
+  $('language').addEventListener('change', async () => { S = await window.api.setSettings({ language: $('language').value }); translateDom(); showView(); loadScanners(); });
   $('quality').addEventListener('input', () => $('qualityVal').textContent = $('quality').value);
   $('scanner').addEventListener('change', async () => { S = await window.api.setSettings({ lastScanner: $('scanner').value }); });
   $('btnRefresh').onclick = () => loadScanners();
-  $('btnChooseFolder').onclick = async () => { const f = await window.api.chooseFolder(); if (f) { S.folder = f; refreshUi(); status('Folder zapisu zmieniony i zapamiętany: ' + f, 'ok'); } };
+  $('btnChooseFolder').onclick = async () => { const f = await window.api.chooseFolder(); if (f) { S.folder = f; refreshUi(); status(T('Folder zapisu zmieniony i zapamiętany: {0}', f), 'ok'); } };
   $('btnOpenFolder').onclick = $('btnOpenFolder2').onclick = () => window.api.openFolder();
   $('btnPreview').onclick = doPreview; $('btnScan').onclick = doScan;
   $('btnAddFiles').onclick = addFiles; $('btnSave').onclick = () => doSave(); $('btnClear').onclick = () => { pages = []; viewing = 'preview'; showView(); };
   $('btnRotL').onclick = () => rotate(-1); $('btnRotR').onclick = () => rotate(1);
-  $('btnClearSel').onclick = () => { region = null; drawSelection(); status('Skanowanie obejmie cały obszar.'); };
+  $('btnClearSel').onclick = () => { region = null; drawSelection(); status(T('Skanowanie obejmie cały obszar.')); };
   refreshUi(); showView();
-  if (S.mock) status('Tryb symulacji – bez prawdziwego skanera.');
+  if (S.mock) status(T('Tryb symulacji – bez prawdziwego skanera.'));
   await loadScanners();
 });

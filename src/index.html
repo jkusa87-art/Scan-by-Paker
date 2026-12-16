@@ -9,7 +9,7 @@
 <body>
 <header>
   <img src="icon.png" alt="" class="logo">
-  <div class="title"><b>Prosty Skan by Paker</b><span>zeskanuje dokument</span></div>
+  <div class="title"><b id="appName">Prosty Skan by Paker</b><span>zeskanuje dokument</span></div>
   <div class="spacer"></div>
   <button id="btnOpenFolder" class="ghost" title="Otwórz folder ze skanami">📂 Folder ze skanami</button>
 </header>
@@ -84,6 +84,13 @@
 
     <section>
       <h3>Wygląd</h3>
+      <label>Język / Language
+        <select id="language">
+          <option value="auto">Auto</option>
+          <option value="pl">Polski</option>
+          <option value="en">English</option>
+        </select>
+      </label>
       <label>Motyw
         <select id="theme">
           <option value="auto">Automatyczny</option>
@@ -130,6 +137,7 @@
     </div>
   </aside>
 </main>
+<script src="i18n.js"></script>
 <script src="renderer.js"></script>
 </body>
 </html>

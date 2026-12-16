@@ -3,16 +3,20 @@ const fs = require('fs');
 const path = require('path');
 const { PDFDocument } = require('pdf-lib');
 const scanner = require('./scanner');
+const I18N = require('./i18n');
 
+const curLang = () => I18N.resolve(settings && settings.language, app.getLocale());
+const getT = () => { const T = I18N.make(curLang()); scanner.setTranslator(T); return T; };
 const defaults = () => ({
-  folder: path.join(app.getPath('documents'), 'Skany'),
+  language: 'auto',      // auto | pl | en
+  folder: path.join(app.getPath('documents'), I18N.resolve('auto', app.getLocale()) === 'pl' ? 'Skany' : 'Scans'),
   lastScanner: '',
   dpi: 200,
   mode: 'color',
   source: 'flatbed',
   format: 'pdf',          // pdf | jpg | png
   jpegQuality: 85,
-  namePattern: 'Skan_{data}_{godzina}',
+  namePattern: I18N.resolve('auto', app.getLocale()) === 'pl' ? 'Skan_{data}_{godzina}' : 'Scan_{date}_{time}',
   autoSave: false,        // zapisz od razu po skanowaniu
   pdfMulti: true,         // wiele stron w jednym PDF
   openAfterSave: false,
@@ -37,7 +41,7 @@ function buildName() {
   const data = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   const godzina = `${pad(d.getHours())}-${pad(d.getMinutes())}-${pad(d.getSeconds())}`;
   let n = (settings.namePattern || 'Skan_{data}_{godzina}')
-    .replace(/\{data\}/g, data).replace(/\{godzina\}/g, godzina);
+    .replace(/\{(data|date)\}/g, data).replace(/\{(godzina|time)\}/g, godzina);
   n = n.replace(/[<>:"/\\|?*\x00-\x1f]/g, '_').trim() || 'Skan';
   return n;
 }
@@ -51,7 +55,7 @@ let win;
 function createWindow() {
   win = new BrowserWindow({
     width: 1180, height: 760, minWidth: 900, minHeight: 600,
-    title: 'Prosty Skan by Paker', icon: path.join(__dirname, 'icon.png'),
+    title: curLang() === 'pl' ? 'Prosty Skan by Paker' : 'Simple Scan by Paker', icon: path.join(__dirname, 'icon.png'),
     backgroundColor: '#f3f5f9', autoHideMenuBar: true,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false }
   });
@@ -68,12 +72,16 @@ app.whenReady().then(() => {
 app.on('window-all-closed', () => app.quit());
 
 // ---------- IPC ----------
-ipcMain.handle('settings:get', () => ({ ...settings, mock: scanner.MOCK }));
-ipcMain.handle('settings:set', (_e, patch) => { Object.assign(settings, patch); saveSettings(); return settings; });
+ipcMain.handle('settings:get', () => ({ ...settings, mock: scanner.MOCK, lang: curLang() }));
+ipcMain.handle('settings:set', (_e, patch) => {
+  Object.assign(settings, patch); saveSettings();
+  if (win) win.setTitle(curLang() === 'pl' ? 'Prosty Skan by Paker' : 'Simple Scan by Paker');
+  return { ...settings, lang: curLang() };
+});
 
 ipcMain.handle('folder:choose', async () => {
   const r = await dialog.showOpenDialog(win, {
-    title: 'Wybierz stały folder na zeskanowane dokumenty',
+    title: getT()('Wybierz stały folder na zeskanowane dokumenty'),
     defaultPath: settings.folder, properties: ['openDirectory', 'createDirectory']
   });
   if (r.canceled || !r.filePaths[0]) return null;
@@ -87,11 +95,13 @@ ipcMain.handle('folder:open', async () => {
 });
 
 ipcMain.handle('scanners:list', async () => {
+  getT();
   try { return { ok: true, list: await scanner.listScanners() }; }
   catch (e) { return { ok: false, error: e.message }; }
 });
 
 ipcMain.handle('scan:run', async (_e, opts) => {
+  getT();
   try {
     const file = await scanner.scan(opts);
     const buf = fs.readFileSync(file);
@@ -104,8 +114,9 @@ ipcMain.handle('scan:run', async (_e, opts) => {
 
 // pages: [{ dataUrl, dpi, rotation }]
 ipcMain.handle('save:pages', async (_e, pages) => {
+  const T = getT();
   try {
-    if (!pages || !pages.length) throw new Error('Brak stron do zapisania.');
+    if (!pages || !pages.length) throw new Error(T('Brak stron do zapisania.'));
     fs.mkdirSync(settings.folder, { recursive: true });
     const base = buildName();
     const fmt = settings.format;
@@ -119,7 +130,7 @@ ipcMain.handle('save:pages', async (_e, pages) => {
 
     const hasPdfFiles = pages.some(p => p.kind === 'pdf');
     if (hasPdfFiles && fmt !== 'pdf')
-      throw new Error('Na liście są pliki PDF – wybierz format zapisu PDF, aby je połączyć.');
+      throw new Error(T('Na liście są pliki PDF – wybierz format zapisu PDF, aby je połączyć.'));
     if (fmt === 'pdf') {
       const makePdf = async (list) => {
         const pdf = await PDFDocument.create();
@@ -167,9 +178,9 @@ ipcMain.handle('save:pages', async (_e, pages) => {
 
 ipcMain.handle('files:pick', async () => {
   const r = await dialog.showOpenDialog(win, {
-    title: 'Wybierz pliki do połączenia', defaultPath: settings.folder,
+    title: getT()('Wybierz pliki do połączenia'), defaultPath: settings.folder,
     properties: ['openFile', 'multiSelections'],
-    filters: [{ name: 'PDF i obrazy', extensions: ['pdf', 'jpg', 'jpeg', 'png'] }]
+    filters: [{ name: getT()('PDF i obrazy'), extensions: ['pdf', 'jpg', 'jpeg', 'png'] }]
   });
   if (r.canceled) return [];
   const out = [];
