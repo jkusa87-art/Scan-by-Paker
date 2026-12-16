@@ -3,23 +3,9 @@
 (function (root) {
   const NAMES = { pl: 'Polski', en: 'English', de: 'Deutsch', fr: 'Français', es: 'Español', it: 'Italiano', pt: 'Português', nl: 'Nederlands', cs: 'Čeština', sk: 'Slovenčina', uk: 'Українська', ru: 'Русский', tr: 'Türkçe', zh: '中文' };
   const CODES = ["en", "de", "fr", "es", "it", "pt", "nl", "cs", "sk", "uk", "ru", "tr", "zh"];
-  const APP = ["Simple Scan by Paker", "Einfacher Scan by Paker", "Scan Simple by Paker", "Escáner Sencillo by Paker", "Scansione Semplice by Paker", "Digitalização Simples by Paker", "Eenvoudig Scannen by Paker", "Jednoduchý sken by Paker", "Jednoduchý sken by Paker", "Простий скан by Paker", "Простой скан by Paker", "Basit Tarama by Paker", "简易扫描 by Paker"];
+  const APP = ["Simple Document Scanner by Paker", "Einfacher Dokumentenscanner by Paker", "Scanner de Documents Simple by Paker", "Escáner de Documentos Sencillo by Paker", "Scanner di Documenti Semplice by Paker", "Digitalizador de Documentos Simples by Paker", "Eenvoudige Documentenscanner by Paker", "Jednoduchý skener dokumentů by Paker", "Jednoduchý skener dokumentov by Paker", "Простий сканер документів by Paker", "Простой сканер документов by Paker", "Basit Belge Tarayıcı by Paker", "简易文档扫描仪 by Paker"];
   const D = {
- "zeskanuje dokument": [
-  "scans your document",
-  "scannt Ihr Dokument",
-  "numérise votre document",
-  "escanea tu documento",
-  "scansiona il tuo documento",
-  "digitaliza o seu documento",
-  "scant uw document",
-  "naskenuje váš dokument",
-  "naskenuje váš dokument",
-  "відсканує ваш документ",
-  "отсканирует ваш документ",
-  "belgenizi tarar",
-  "扫描您的文档"
- ],
+ "zeskanuje i połączy w PDF": ["scans and merges into PDF", "scannt und fügt zu PDF zusammen", "numérise et fusionne en PDF", "escanea y une en PDF", "scansiona e unisce in PDF", "digitaliza e une em PDF", "scant en voegt samen tot pdf", "naskenuje a sloučí do PDF", "naskenuje a zlúči do PDF", "відскановує й об’єднує в PDF", "сканирует и объединяет в PDF", "tarar ve PDF’de birleştirir", "扫描并合并为 PDF"],
  "📂 Folder ze skanami": [
   "📂 Scans folder",
   "📂 Scan-Ordner",
@@ -1310,7 +1296,7 @@
     const l = String(locale || '').toLowerCase().split(/[-_]/)[0];
     return l === 'pl' || CODES.includes(l) ? l : 'en';
   }
-  function appName(lang) { return lang === 'pl' ? 'Prosty Skan by Paker' : (APP[CODES.indexOf(lang)] || APP[0]); }
+  function appName(lang) { return lang === 'pl' ? 'Prosty Skaner Dokumentów by Paker' : (APP[CODES.indexOf(lang)] || APP[0]); }
   const api = { NAMES, CODES, make, resolve, appName };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.I18N = api;
 })(this);
