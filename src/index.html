@@ -11,13 +11,13 @@
   <img src="icon.png" alt="" class="logo">
   <div class="title"><b id="appName">Prosty Skaner Dokumentów by Paker</b><span>zeskanuje i połączy w PDF</span></div>
   <div class="spacer"></div>
-  <button id="btnOpenFolder" class="ghost" title="Otwórz folder ze skanami">📂 Folder ze skanami</button>
+  <button id="btnOpenFolder" class="ghost" title="Otwórz folder ze skanami"><img class="ico" src="icons/gallery.png" alt=""> Folder ze skanami</button>
 </header>
 
 <main>
   <aside id="settings">
     <section>
-      <h3>Skaner</h3>
+      <h3><img class="ico" src="icons/settings.png" alt=""> Skaner</h3>
       <div class="row">
         <select id="scanner"></select>
         <button id="btnRefresh" class="icon" title="Odśwież listę skanerów">⟳</button>
@@ -32,7 +32,7 @@
     </section>
 
     <section>
-      <h3>Ustawienia skanowania</h3>
+      <h3><img class="ico" src="icons/scan.png" alt=""> Ustawienia skanowania</h3>
       <label>Tryb
         <select id="mode">
           <option value="color">Kolorowy</option>
@@ -52,7 +52,7 @@
     </section>
 
     <section>
-      <h3>Zapis</h3>
+      <h3><img class="ico" src="icons/pdf.png" alt=""> Zapis</h3>
       <label>Format pliku
         <select id="format">
           <option value="pdf">PDF</option>
@@ -73,11 +73,11 @@
     </section>
 
     <section>
-      <h3>Stały folder zapisu</h3>
+      <h3><img class="ico" src="icons/gallery.png" alt=""> Stały folder zapisu</h3>
       <div id="folderPath" class="folder"></div>
       <div class="row">
         <button id="btnChooseFolder">Zmień folder…</button>
-        <button id="btnOpenFolder2" class="ghost">Otwórz</button>
+        <button id="btnOpenFolder2" class="ghost"><img class="ico" src="icons/gallery.png" alt=""> Otwórz</button>
       </div>
       <div class="hint">Wybrany folder zostaje zapamiętany na stałe.</div>
     </section>
@@ -103,18 +103,18 @@
 
   <section id="center">
     <div class="toolbar">
-      <button id="btnPreview">🔍 Podgląd</button>
-      <button id="btnScan" class="primary">▶ Skanuj</button>
+      <button id="btnPreview"><img class="ico" src="icons/camera.png" alt=""> Podgląd</button>
+      <button id="btnScan" class="primary"><img class="ico" src="icons/scan.png" alt=""> Skanuj</button>
       <div class="sep"></div>
       <button id="btnRotL" class="icon" title="Obróć w lewo">↶</button>
       <button id="btnRotR" class="icon" title="Obróć w prawo">↷</button>
-      <button id="btnClearSel" class="ghost" title="Skanuj cały obszar">Cały obszar</button>
+      <button id="btnClearSel" class="ghost" title="Skanuj cały obszar"><img class="ico" src="icons/edges.png" alt=""> Cały obszar</button>
       <div class="spacer"></div>
       <span id="viewInfo" class="hint"></span>
     </div>
     <div id="stage">
       <div id="empty">
-        <div class="big">📄</div>
+        <img class="big" src="icon.png" alt="">
         <p>Połóż dokument na skanerze i kliknij <b>Podgląd</b>.<br>
         Na podglądzie możesz zaznaczyć myszką obszar do zeskanowania.</p>
       </div>
@@ -131,8 +131,8 @@
     <h3>Strony i pliki do zapisu <span id="pageCount" class="badge">0</span></h3>
     <div id="pages"></div>
     <div class="panelBtns">
-      <button id="btnAddFiles" class="ghost" title="Dodaj istniejące pliki PDF lub obrazy, aby połączyć je ze skanami">➕ Dodaj plik PDF / obraz…</button>
-      <button id="btnSave" class="primary" disabled>💾 Zapisz / połącz w PDF</button>
+      <button id="btnAddFiles" class="ghost" title="Dodaj istniejące pliki PDF lub obrazy, aby połączyć je ze skanami"><img class="ico" src="icons/multipage.png" alt=""> Dodaj plik PDF / obraz…</button>
+      <button id="btnSave" class="primary" disabled><img class="ico" src="icons/pdf.png" alt=""> Zapisz / połącz w PDF</button>
       <button id="btnClear" class="ghost" disabled>Wyczyść listę</button>
     </div>
   </aside>
