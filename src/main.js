@@ -117,10 +117,19 @@ ipcMain.handle('save:pages', async (_e, pages) => {
       return img;
     };
 
+    const hasPdfFiles = pages.some(p => p.kind === 'pdf');
+    if (hasPdfFiles && fmt !== 'pdf')
+      throw new Error('Na liście są pliki PDF – wybierz format zapisu PDF, aby je połączyć.');
     if (fmt === 'pdf') {
       const makePdf = async (list) => {
         const pdf = await PDFDocument.create();
         for (const p of list) {
+          if (p.kind === 'pdf') {
+            const src = await PDFDocument.load(fs.readFileSync(p.path), { ignoreEncryption: true });
+            const copied = await pdf.copyPages(src, src.getPageIndices());
+            copied.forEach(pg => pdf.addPage(pg));
+            continue;
+          }
           const img = toImage(p);
           const { width, height } = img.getSize();
           const useJpeg = p.mode !== 'bw';
@@ -133,7 +142,7 @@ ipcMain.handle('save:pages', async (_e, pages) => {
         pdf.setProducer('Scan by Paker'); pdf.setTitle(base);
         return pdf.save();
       };
-      if (settings.pdfMulti) {
+      if (settings.pdfMulti || hasPdfFiles) {
         const f = uniquePath(settings.folder, base, '.pdf');
         fs.writeFileSync(f, await makePdf(pages)); saved.push(f);
       } else {
@@ -154,6 +163,33 @@ ipcMain.handle('save:pages', async (_e, pages) => {
     if (settings.openAfterSave && saved[0]) shell.showItemInFolder(saved[0]);
     return { ok: true, files: saved, folder: settings.folder };
   } catch (e) { return { ok: false, error: e.message }; }
+});
+
+ipcMain.handle('files:pick', async () => {
+  const r = await dialog.showOpenDialog(win, {
+    title: 'Wybierz pliki do połączenia', defaultPath: settings.folder,
+    properties: ['openFile', 'multiSelections'],
+    filters: [{ name: 'PDF i obrazy', extensions: ['pdf', 'jpg', 'jpeg', 'png'] }]
+  });
+  if (r.canceled) return [];
+  const out = [];
+  for (const f of r.filePaths) {
+    const name = path.basename(f), ext = path.extname(f).toLowerCase();
+    try {
+      if (ext === '.pdf') {
+        const doc = await PDFDocument.load(fs.readFileSync(f), { ignoreEncryption: true });
+        out.push({ kind: 'pdf', path: f, name, pageCount: doc.getPageCount() });
+      } else {
+        const buf = fs.readFileSync(f);
+        const img = nativeImage.createFromBuffer(buf);
+        const { width, height } = img.getSize();
+        const png = img.toPNG();
+        out.push({ kind: 'page', name, dataUrl: 'data:image/png;base64,' + png.toString('base64'),
+          dpi: 150, mode: 'color', rotation: 0, w: width, h: height });
+      }
+    } catch (e) { out.push({ kind: 'error', name, error: e.message }); }
+  }
+  return out;
 });
 
 ipcMain.handle('file:reveal', (_e, f) => shell.showItemInFolder(f));
