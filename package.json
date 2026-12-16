@@ -1,7 +1,7 @@
 {
   "name": "scan-by-paker",
   "productName": "Scan by Paker",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Scan by Paker – prosty program do skanowania dokumentów",
   "main": "src/main.js",
   "author": "jkusa87-art",
@@ -9,7 +9,8 @@
   "scripts": {
     "start": "electron .",
     "mock": "SCAN_MOCK=1 electron .",
-    "dist": "electron-builder --win nsis"
+    "dist": "electron-builder --win dir",
+    "dist:linux": "electron-builder --linux AppImage"
   },
   "dependencies": {
     "pdf-lib": "^1.17.1"
@@ -27,21 +28,14 @@
       "package.json"
     ],
     "win": {
-      "target": "nsis",
-      "icon": "build/icon.png",
-      "artifactName": "Scan-Windows.exe"
+      "target": "dir",
+      "icon": "installer/icon.ico"
     },
     "linux": {
       "target": "AppImage",
       "icon": "build/icon.png",
-      "category": "Graphics"
-    },
-    "nsis": {
-      "oneClick": false,
-      "allowToChangeInstallationDirectory": true,
-      "shortcutName": "Scan by Paker",
-      "guid": "PakerScan",
-      "artifactName": "Scan-Windows.exe"
+      "category": "Graphics",
+      "artifactName": "Scan-Linux.${ext}"
     }
   }
 }
