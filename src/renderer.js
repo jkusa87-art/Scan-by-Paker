@@ -8,8 +8,15 @@ let viewing = 'preview';    // 'preview' | indeks strony
 let busy = false;
 
 function status(msg, kind = '') { const s = $('status'); s.textContent = msg; s.className = kind; }
+let animTimer = null, animIdx = 0;
+function setBusyAnim(on) {
+  clearInterval(animTimer); animTimer = null;
+  if (!on) return;
+  animIdx = 0; const im = $('busyAnim'); im.src = 'anim/s1.png';
+  animTimer = setInterval(() => { animIdx = (animIdx + 1) % 5; im.src = `anim/s${animIdx + 1}.png`; }, 350);
+}
 function setBusy(on, text) {
-  busy = on; $('busy').hidden = !on; if (text) $('busyText').textContent = text;
+  busy = on; setBusyAnim(on); $('busy').hidden = !on; if (text) $('busyText').textContent = text;
   for (const id of ['btnPreview', 'btnScan', 'btnRefresh']) $(id).disabled = on;
 }
 
