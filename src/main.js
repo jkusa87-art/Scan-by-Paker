@@ -55,7 +55,7 @@ let win;
 function createWindow() {
   win = new BrowserWindow({
     width: 1180, height: 760, minWidth: 900, minHeight: 600,
-    title: curLang() === 'pl' ? 'Prosty Skan by Paker' : 'Simple Scan by Paker', icon: path.join(__dirname, 'icon.png'),
+    title: I18N.appName(curLang()), icon: path.join(__dirname, 'icon.png'),
     backgroundColor: '#f3f5f9', autoHideMenuBar: true,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false }
   });
@@ -75,7 +75,7 @@ app.on('window-all-closed', () => app.quit());
 ipcMain.handle('settings:get', () => ({ ...settings, mock: scanner.MOCK, lang: curLang() }));
 ipcMain.handle('settings:set', (_e, patch) => {
   Object.assign(settings, patch); saveSettings();
-  if (win) win.setTitle(curLang() === 'pl' ? 'Prosty Skan by Paker' : 'Simple Scan by Paker');
+  if (win) win.setTitle(I18N.appName(curLang()));
   return { ...settings, lang: curLang() };
 });
 

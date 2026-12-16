@@ -28,7 +28,7 @@ function translateDom() {
     if (el.__plTitle === undefined) el.__plTitle = el.getAttribute('title');
     el.setAttribute('title', T(el.__plTitle));
   }
-  const name = S.lang === 'pl' ? 'Prosty Skan by Paker' : 'Simple Scan by Paker';
+  const name = I18N.appName(S.lang || 'pl');
   $('appName').textContent = name; document.title = name;
 }
 function applyTheme() { document.documentElement.dataset.theme = S.theme || 'auto'; }
@@ -218,7 +218,8 @@ window.addEventListener('DOMContentLoaded', async () => {
   bindSetting('namePattern', 'namePattern'); bindSetting('autoSave', 'autoSave', 'check');
   bindSetting('pdfMulti', 'pdfMulti', 'check'); bindSetting('openAfterSave', 'openAfterSave', 'check');
   bindSetting('theme', 'theme');
-  $('language').value = S.language || 'auto';
+  const ls = $('language'); ls.innerHTML = '<option value="auto">Auto</option>' + ['pl', ...I18N.CODES].map(c => `<option value="${c}">${I18N.NAMES[c]}</option>`).join('');
+  ls.value = S.language || 'auto';
   $('language').addEventListener('change', async () => { S = await window.api.setSettings({ language: $('language').value }); translateDom(); showView(); loadScanners(); });
   $('quality').addEventListener('input', () => $('qualityVal').textContent = $('quality').value);
   $('scanner').addEventListener('change', async () => { S = await window.api.setSettings({ lastScanner: $('scanner').value }); });
