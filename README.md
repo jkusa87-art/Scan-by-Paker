@@ -7,3 +7,7 @@ Funkcje: skanowanie, łączenie skanów i istniejących plików PDF/obrazów w j
 
 Uruchomienie: `npm install` → `npm start` (`npm run mock` – tryb symulacji bez skanera).
 Instalator Windows: `npm run dist`.
+
+## Standard
+
+Program trzyma się [standardu programów Paker](https://jkusa87-art.github.io/STANDARD.md): instalator, ikona i animacja, 14 języków, motyw, pasek banerowy.
