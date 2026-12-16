@@ -6,20 +6,20 @@
   const APP = ["Simple Document Scanner by Paker", "Einfacher Dokumentenscanner by Paker", "Scanner de Documents Simple by Paker", "Escáner de Documentos Sencillo by Paker", "Scanner di Documenti Semplice by Paker", "Digitalizador de Documentos Simples by Paker", "Eenvoudige Documentenscanner by Paker", "Jednoduchý skener dokumentů by Paker", "Jednoduchý skener dokumentov by Paker", "Простий сканер документів by Paker", "Простой сканер документов by Paker", "Basit Belge Tarayıcı by Paker", "简易文档扫描仪 by Paker"];
   const D = {
  "zeskanuje i połączy w PDF": ["scans and merges into PDF", "scannt und fügt zu PDF zusammen", "numérise et fusionne en PDF", "escanea y une en PDF", "scansiona e unisce in PDF", "digitaliza e une em PDF", "scant en voegt samen tot pdf", "naskenuje a sloučí do PDF", "naskenuje a zlúči do PDF", "відскановує й об’єднує в PDF", "сканирует и объединяет в PDF", "tarar ve PDF’de birleştirir", "扫描并合并为 PDF"],
- "📂 Folder ze skanami": [
-  "📂 Scans folder",
-  "📂 Scan-Ordner",
-  "📂 Dossier des numérisations",
-  "📂 Carpeta de escaneos",
-  "📂 Cartella delle scansioni",
-  "📂 Pasta das digitalizações",
-  "📂 Scanmap",
-  "📂 Složka se skeny",
-  "📂 Priečinok so skenmi",
-  "📂 Папка зі скануваннями",
-  "📂 Папка со сканами",
-  "📂 Taramalar klasörü",
-  "📂 扫描文件夹"
+ "Folder ze skanami": [
+  "Scans folder",
+  "Scan-Ordner",
+  "Dossier des numérisations",
+  "Carpeta de escaneos",
+  "Cartella delle scansioni",
+  "Pasta das digitalizações",
+  "Scanmap",
+  "Složka se skeny",
+  "Priečinok so skenmi",
+  "Папка зі скануваннями",
+  "Папка со сканами",
+  "Taramalar klasörü",
+  "扫描文件夹"
  ],
  "Otwórz folder ze skanami": [
   "Open the scans folder",
@@ -516,35 +516,20 @@
   "Koyu",
   "深色"
  ],
- "🔍 Podgląd": [
-  "🔍 Preview",
-  "🔍 Vorschau",
-  "🔍 Aperçu",
-  "🔍 Vista previa",
-  "🔍 Anteprima",
-  "🔍 Pré-visualizar",
-  "🔍 Voorbeeld",
-  "🔍 Náhled",
-  "🔍 Náhľad",
-  "🔍 Перегляд",
-  "🔍 Просмотр",
-  "🔍 Önizleme",
-  "🔍 预览"
- ],
- "▶ Skanuj": [
-  "▶ Scan",
-  "▶ Scannen",
-  "▶ Numériser",
-  "▶ Escanear",
-  "▶ Scansiona",
-  "▶ Digitalizar",
-  "▶ Scannen",
-  "▶ Skenovat",
-  "▶ Skenovať",
-  "▶ Сканувати",
-  "▶ Сканировать",
-  "▶ Tara",
-  "▶ 扫描"
+ "Skanuj": [
+  "Scan",
+  "Scannen",
+  "Numériser",
+  "Escanear",
+  "Scansiona",
+  "Digitalizar",
+  "Scannen",
+  "Skenovat",
+  "Skenovať",
+  "Сканувати",
+  "Сканировать",
+  "Tara",
+  "扫描"
  ],
  "Obróć w lewo": [
   "Rotate left",
@@ -681,20 +666,20 @@
   "Kaydedilecek sayfalar ve dosyalar",
   "待保存的页面和文件"
  ],
- "➕ Dodaj plik PDF / obraz…": [
-  "➕ Add PDF / image file…",
-  "➕ PDF-/Bilddatei hinzufügen …",
-  "➕ Ajouter un PDF / une image…",
-  "➕ Añadir PDF / imagen…",
-  "➕ Aggiungi PDF / immagine…",
-  "➕ Adicionar PDF / imagem…",
-  "➕ Pdf/afbeelding toevoegen…",
-  "➕ Přidat PDF / obrázek…",
-  "➕ Pridať PDF / obrázok…",
-  "➕ Додати PDF / зображення…",
-  "➕ Добавить PDF / изображение…",
-  "➕ PDF / resim ekle…",
-  "➕ 添加 PDF / 图片…"
+ "Dodaj plik PDF / obraz…": [
+  "Add PDF / image file…",
+  "PDF-/Bilddatei hinzufügen …",
+  "Ajouter un PDF / une image…",
+  "Añadir PDF / imagen…",
+  "Aggiungi PDF / immagine…",
+  "Adicionar PDF / imagem…",
+  "Pdf/afbeelding toevoegen…",
+  "Přidat PDF / obrázek…",
+  "Pridať PDF / obrázok…",
+  "Додати PDF / зображення…",
+  "Добавить PDF / изображение…",
+  "PDF / resim ekle…",
+  "添加 PDF / 图片…"
  ],
  "Dodaj istniejące pliki PDF lub obrazy, aby połączyć je ze skanami": [
   "Add existing PDF files or images to merge them with your scans",
@@ -711,20 +696,20 @@
   "Taramalarınızla birleştirmek için mevcut PDF dosyalarını veya resimleri ekleyin",
   "添加已有的 PDF 或图片,与扫描件合并"
  ],
- "💾 Zapisz / połącz w PDF": [
-  "💾 Save / merge into PDF",
-  "💾 Speichern / zu PDF zusammenführen",
-  "💾 Enregistrer / fusionner en PDF",
-  "💾 Guardar / combinar en PDF",
-  "💾 Salva / unisci in PDF",
-  "💾 Salvar / mesclar em PDF",
-  "💾 Opslaan / samenvoegen tot pdf",
-  "💾 Uložit / sloučit do PDF",
-  "💾 Uložiť / zlúčiť do PDF",
-  "💾 Зберегти / об’єднати в PDF",
-  "💾 Сохранить / объединить в PDF",
-  "💾 Kaydet / PDF’de birleştir",
-  "💾 保存 / 合并为 PDF"
+ "Zapisz / połącz w PDF": [
+  "Save / merge into PDF",
+  "Speichern / zu PDF zusammenführen",
+  "Enregistrer / fusionner en PDF",
+  "Guardar / combinar en PDF",
+  "Salva / unisci in PDF",
+  "Salvar / mesclar em PDF",
+  "Opslaan / samenvoegen tot pdf",
+  "Uložit / sloučit do PDF",
+  "Uložiť / zlúčiť do PDF",
+  "Зберегти / об’єднати в PDF",
+  "Сохранить / объединить в PDF",
+  "Kaydet / PDF’de birleştir",
+  "保存 / 合并为 PDF"
  ],
  "Wyczyść listę": [
   "Clear the list",
