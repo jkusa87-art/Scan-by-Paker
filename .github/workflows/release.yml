@@ -11,15 +11,27 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: npm install
-      - run: npx electron-builder --win nsis --publish never
-      - name: Wersja
-        id: ver
-        shell: bash
-        run: echo "v=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+      - name: Budowa programu
+        run: |
+          npm install
+          npm run dist -- --publish never
+      - name: Instalator (NSIS, styl rodziny Paker)
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "C:\Program Files (x86)\NSIS\makensis.exe")) { choco install nsis -y --no-progress }
+          $v = node -p "require('./package.json').version"
+          Push-Location installer
+          & "C:\Program Files (x86)\NSIS\makensis.exe" /DVERSION=$v /DSRCDIR=..\dist\win-unpacked scan.nsi
+          if ($LASTEXITCODE -ne 0) { throw "makensis failed" }
+          Pop-Location
+          Copy-Item "installer\Scan-Setup-$v.exe" Scan-Windows.exe
+          Copy-Item "installer\Scan-Setup-$v.exe" "Scan-Setup-$v.exe"
+          "VER=$v" | Out-File -FilePath $env:GITHUB_ENV -Append
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: v${{ steps.ver.outputs.v }}
-          name: Scan by Paker ${{ steps.ver.outputs.v }}
+          tag_name: v${{ env.VER }}
+          name: Scan by Paker ${{ env.VER }}
           target_commitish: ${{ github.sha }}
-          files: dist/*.exe
+          files: |
+            Scan-Windows.exe
+            Scan-Setup-*.exe
