@@ -51,7 +51,7 @@ VIAddVersionKey "CompanyName" "Paker"
 !insertmacro MUI_PAGE_WELCOME
 Page custom LangPageShow LangPageLeave
 
-; ───── animowany ekran powitalny (6 klatek skanowania, w pętli) ─────
+; ───── animowany ekran powitalny (5 klatek skanowania, w pętli) ─────
 Var AnimIdx
 Var AnimImg
 Function WelcomeAnimShow
@@ -62,14 +62,12 @@ Function WelcomeAnimShow
     File "/oname=$PLUGINSDIR\wa3.bmp" "welcome-en-3.bmp"
     File "/oname=$PLUGINSDIR\wa4.bmp" "welcome-en-4.bmp"
     File "/oname=$PLUGINSDIR\wa5.bmp" "welcome-en-5.bmp"
-    File "/oname=$PLUGINSDIR\wa6.bmp" "welcome-en-6.bmp"
   ${Else}
     File "/oname=$PLUGINSDIR\wa1.bmp" "welcome-1.bmp"
     File "/oname=$PLUGINSDIR\wa2.bmp" "welcome-2.bmp"
     File "/oname=$PLUGINSDIR\wa3.bmp" "welcome-3.bmp"
     File "/oname=$PLUGINSDIR\wa4.bmp" "welcome-4.bmp"
     File "/oname=$PLUGINSDIR\wa5.bmp" "welcome-5.bmp"
-    File "/oname=$PLUGINSDIR\wa6.bmp" "welcome-6.bmp"
   ${EndIf}
   StrCpy $AnimIdx 0
   StrCpy $AnimImg ""
@@ -78,7 +76,7 @@ FunctionEnd
 Function WelcomeAnimTick
   Push $0
   IntOp $AnimIdx $AnimIdx + 1
-  ${If} $AnimIdx >= 6
+  ${If} $AnimIdx >= 5
     StrCpy $AnimIdx 0
   ${EndIf}
   IntOp $0 $AnimIdx + 1
