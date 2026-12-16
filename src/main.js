@@ -1,0 +1,178 @@
+const { app, BrowserWindow, ipcMain, dialog, shell, nativeImage } = require('electron');
+const fs = require('fs');
+const path = require('path');
+const { PDFDocument } = require('pdf-lib');
+const scanner = require('./scanner');
+
+const defaults = () => ({
+  folder: path.join(app.getPath('documents'), 'Skany'),
+  lastScanner: '',
+  dpi: 200,
+  mode: 'color',
+  source: 'flatbed',
+  format: 'pdf',          // pdf | jpg | png
+  jpegQuality: 85,
+  namePattern: 'Skan_{data}_{godzina}',
+  autoSave: false,        // zapisz od razu po skanowaniu
+  pdfMulti: true,         // wiele stron w jednym PDF
+  openAfterSave: false,
+  theme: 'auto'           // auto | light | dark
+});
+
+let settingsFile;
+let settings;
+function loadSettings() {
+  settingsFile = path.join(app.getPath('userData'), 'settings.json');
+  settings = defaults();
+  try { Object.assign(settings, JSON.parse(fs.readFileSync(settingsFile, 'utf8'))); } catch {}
+}
+function saveSettings() {
+  fs.mkdirSync(path.dirname(settingsFile), { recursive: true });
+  fs.writeFileSync(settingsFile, JSON.stringify(settings, null, 2));
+}
+
+function pad(n) { return String(n).padStart(2, '0'); }
+function buildName() {
+  const d = new Date();
+  const data = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const godzina = `${pad(d.getHours())}-${pad(d.getMinutes())}-${pad(d.getSeconds())}`;
+  let n = (settings.namePattern || 'Skan_{data}_{godzina}')
+    .replace(/\{data\}/g, data).replace(/\{godzina\}/g, godzina);
+  n = n.replace(/[<>:"/\\|?*\x00-\x1f]/g, '_').trim() || 'Skan';
+  return n;
+}
+function uniquePath(dir, base, ext) {
+  let p = path.join(dir, base + ext), i = 2;
+  while (fs.existsSync(p)) p = path.join(dir, `${base} (${i++})${ext}`);
+  return p;
+}
+
+let win;
+function createWindow() {
+  win = new BrowserWindow({
+    width: 1180, height: 760, minWidth: 900, minHeight: 600,
+    title: 'Scan by Paker', icon: path.join(__dirname, 'icon.png'),
+    backgroundColor: '#f3f5f9', autoHideMenuBar: true,
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false }
+  });
+  win.removeMenu();
+  win.maximize();
+  win.loadFile(path.join(__dirname, 'index.html'));
+}
+
+app.whenReady().then(() => {
+  loadSettings();
+  createWindow();
+  app.on('activate', () => { if (!BrowserWindow.getAllWindows().length) createWindow(); });
+});
+app.on('window-all-closed', () => app.quit());
+
+// ---------- IPC ----------
+ipcMain.handle('settings:get', () => ({ ...settings, mock: scanner.MOCK }));
+ipcMain.handle('settings:set', (_e, patch) => { Object.assign(settings, patch); saveSettings(); return settings; });
+
+ipcMain.handle('folder:choose', async () => {
+  const r = await dialog.showOpenDialog(win, {
+    title: 'Wybierz stały folder na zeskanowane dokumenty',
+    defaultPath: settings.folder, properties: ['openDirectory', 'createDirectory']
+  });
+  if (r.canceled || !r.filePaths[0]) return null;
+  settings.folder = r.filePaths[0];
+  saveSettings();
+  return settings.folder;
+});
+ipcMain.handle('folder:open', async () => {
+  fs.mkdirSync(settings.folder, { recursive: true });
+  await shell.openPath(settings.folder);
+});
+
+ipcMain.handle('scanners:list', async () => {
+  try { return { ok: true, list: await scanner.listScanners() }; }
+  catch (e) { return { ok: false, error: e.message }; }
+});
+
+ipcMain.handle('scan:run', async (_e, opts) => {
+  try {
+    const file = await scanner.scan(opts);
+    const buf = fs.readFileSync(file);
+    fs.unlink(file, () => {});
+    const img = nativeImage.createFromBuffer(buf);
+    const { width, height } = img.getSize();
+    return { ok: true, dataUrl: 'data:image/png;base64,' + buf.toString('base64'), width, height, dpi: opts.dpi };
+  } catch (e) { return { ok: false, error: e.message }; }
+});
+
+// pages: [{ dataUrl, dpi, rotation }]
+ipcMain.handle('save:pages', async (_e, pages) => {
+  try {
+    if (!pages || !pages.length) throw new Error('Brak stron do zapisania.');
+    fs.mkdirSync(settings.folder, { recursive: true });
+    const base = buildName();
+    const fmt = settings.format;
+    const saved = [];
+
+    const toImage = (p) => {
+      let img = nativeImage.createFromDataURL(p.dataUrl);
+      if (p.rotation) img = rotateImage(img, p.rotation);
+      return img;
+    };
+
+    if (fmt === 'pdf') {
+      const makePdf = async (list) => {
+        const pdf = await PDFDocument.create();
+        for (const p of list) {
+          const img = toImage(p);
+          const { width, height } = img.getSize();
+          const useJpeg = p.mode !== 'bw';
+          const bytes = useJpeg ? img.toJPEG(settings.jpegQuality) : img.toPNG();
+          const emb = useJpeg ? await pdf.embedJpg(bytes) : await pdf.embedPng(bytes);
+          const dpi = p.dpi || 150;
+          const page = pdf.addPage([width * 72 / dpi, height * 72 / dpi]);
+          page.drawImage(emb, { x: 0, y: 0, width: width * 72 / dpi, height: height * 72 / dpi });
+        }
+        pdf.setProducer('Scan by Paker'); pdf.setTitle(base);
+        return pdf.save();
+      };
+      if (settings.pdfMulti) {
+        const f = uniquePath(settings.folder, base, '.pdf');
+        fs.writeFileSync(f, await makePdf(pages)); saved.push(f);
+      } else {
+        for (let i = 0; i < pages.length; i++) {
+          const f = uniquePath(settings.folder, pages.length > 1 ? `${base}_${i + 1}` : base, '.pdf');
+          fs.writeFileSync(f, await makePdf([pages[i]])); saved.push(f);
+        }
+      }
+    } else {
+      for (let i = 0; i < pages.length; i++) {
+        const img = toImage(pages[i]);
+        const ext = fmt === 'jpg' ? '.jpg' : '.png';
+        const f = uniquePath(settings.folder, pages.length > 1 ? `${base}_${i + 1}` : base, ext);
+        fs.writeFileSync(f, fmt === 'jpg' ? img.toJPEG(settings.jpegQuality) : img.toPNG());
+        saved.push(f);
+      }
+    }
+    if (settings.openAfterSave && saved[0]) shell.showItemInFolder(saved[0]);
+    return { ok: true, files: saved, folder: settings.folder };
+  } catch (e) { return { ok: false, error: e.message }; }
+});
+
+ipcMain.handle('file:reveal', (_e, f) => shell.showItemInFolder(f));
+
+// Obrót obrazu o wielokrotność 90° (bez zależności natywnych)
+function rotateImage(img, deg) {
+  deg = ((deg % 360) + 360) % 360;
+  if (!deg) return img;
+  const { width: w, height: h } = img.getSize();
+  const src = img.toBitmap();
+  const swap = deg === 90 || deg === 270;
+  const nw = swap ? h : w, nh = swap ? w : h;
+  const dst = Buffer.alloc(nw * nh * 4);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    let nx, ny;
+    if (deg === 90) { nx = h - 1 - y; ny = x; }
+    else if (deg === 180) { nx = w - 1 - x; ny = h - 1 - y; }
+    else { nx = y; ny = w - 1 - x; }
+    src.copy(dst, (ny * nw + nx) * 4, (y * w + x) * 4, (y * w + x) * 4 + 4);
+  }
+  return nativeImage.createFromBitmap(dst, { width: nw, height: nh });
+}
