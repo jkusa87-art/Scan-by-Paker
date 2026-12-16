@@ -83,19 +83,46 @@ function renderPages() {
   const box = $('pages'); box.innerHTML = '';
   pages.forEach((p, i) => {
     const d = document.createElement('div'); d.className = 'thumb' + (viewing === i ? ' active' : '');
-    const im = document.createElement('img'); im.src = p.dataUrl;
-    if (p.rotation) im.style.transform = `rotate(${p.rotation}deg)`;
+    let thumb;
+    if (p.kind === 'pdf') { thumb = document.createElement('div'); thumb.className = 'pdfIcon'; thumb.textContent = 'PDF'; }
+    else { thumb = document.createElement('img'); thumb.src = p.dataUrl; if (p.rotation) thumb.style.transform = `rotate(${p.rotation}deg)`; }
     const m = document.createElement('div'); m.className = 'meta';
-    m.innerHTML = `<b>Strona ${i + 1}</b>${p.dpi} DPI`;
-    const x = document.createElement('button'); x.className = 'x'; x.textContent = '✕'; x.title = 'Usuń stronę';
+    m.innerHTML = p.kind === 'pdf'
+      ? `<b></b>${p.pageCount} str.` : `<b>Strona ${i + 1}</b>${p.dpi} DPI`;
+    if (p.kind === 'pdf') m.querySelector('b').textContent = p.name;
+    const ord = document.createElement('div'); ord.className = 'ord';
+    const up = document.createElement('button'); up.textContent = '▲'; up.title = 'Przesuń wyżej';
+    const dn = document.createElement('button'); dn.textContent = '▼'; dn.title = 'Przesuń niżej';
+    up.onclick = (e) => { e.stopPropagation(); movePage(i, -1); };
+    dn.onclick = (e) => { e.stopPropagation(); movePage(i, 1); };
+    ord.append(up, dn);
+    const x = document.createElement('button'); x.className = 'x'; x.textContent = '✕'; x.title = 'Usuń z listy';
     x.onclick = (e) => { e.stopPropagation(); pages.splice(i, 1);
-      if (viewing === i) viewing = previewImg ? 'preview' : (pages.length ? 0 : 'preview');
+      if (viewing === i) viewing = 'preview';
       else if (typeof viewing === 'number' && viewing > i) viewing--;
       refreshUi(); showView(); };
-    d.onclick = () => { viewing = i; showView(); };
-    d.append(im, m, x); box.appendChild(d);
+    d.onclick = () => { if (p.kind === 'pdf') return; viewing = i; showView(); };
+    d.append(thumb, m, ord, x); box.appendChild(d);
   });
   refreshUi();
+}
+function movePage(i, dir) {
+  const j = i + dir; if (j < 0 || j >= pages.length) return;
+  [pages[i], pages[j]] = [pages[j], pages[i]];
+  if (viewing === i) viewing = j; else if (viewing === j) viewing = i;
+  showView();
+}
+async function addFiles() {
+  const list = await window.api.pickFiles();
+  if (!list.length) return;
+  const errs = list.filter(f => f.kind === 'error');
+  for (const f of list) if (f.kind !== 'error') pages.push(f);
+  showView();
+  const added = list.length - errs.length;
+  status(errs.length ? `Dodano: ${added}. Nie udało się otworzyć: ${errs.map(e => e.name).join(', ')}` : `Dodano plików: ${added}. Ustaw kolejność strzałkami i kliknij Zapisz.`, errs.length ? 'err' : 'ok');
+  if (pages.some(p => p.kind === 'pdf') && S.format !== 'pdf') {
+    S = await window.api.setSettings({ format: 'pdf' }); $('format').value = 'pdf'; refreshUi();
+  }
 }
 
 // ---------- zaznaczanie obszaru ----------
@@ -178,7 +205,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   $('btnChooseFolder').onclick = async () => { const f = await window.api.chooseFolder(); if (f) { S.folder = f; refreshUi(); status('Folder zapisu zmieniony i zapamiętany: ' + f, 'ok'); } };
   $('btnOpenFolder').onclick = $('btnOpenFolder2').onclick = () => window.api.openFolder();
   $('btnPreview').onclick = doPreview; $('btnScan').onclick = doScan;
-  $('btnSave').onclick = () => doSave(); $('btnClear').onclick = () => { pages = []; viewing = 'preview'; showView(); };
+  $('btnAddFiles').onclick = addFiles; $('btnSave').onclick = () => doSave(); $('btnClear').onclick = () => { pages = []; viewing = 'preview'; showView(); };
   $('btnRotL').onclick = () => rotate(-1); $('btnRotR').onclick = () => rotate(1);
   $('btnClearSel').onclick = () => { region = null; drawSelection(); status('Skanowanie obejmie cały obszar.'); };
   refreshUi(); showView();

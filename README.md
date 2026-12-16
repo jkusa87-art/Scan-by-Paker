@@ -3,5 +3,7 @@
 Prosty program do skanowania dla Windows (WIA) i Linuksa (SANE).
 Wybór skanera, podgląd z zaznaczaniem obszaru, ustawienia, stały folder zapisu, PDF/JPG/PNG.
 
+Funkcje: skanowanie, łączenie skanów i istniejących plików PDF/obrazów w jeden PDF.
+
 Uruchomienie: `npm install` → `npm start` (`npm run mock` – tryb symulacji bez skanera).
 Instalator Windows: `npm run dist`.

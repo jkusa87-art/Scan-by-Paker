@@ -8,5 +8,6 @@ contextBridge.exposeInMainWorld('api', {
   listScanners: call('scanners:list'),
   scan: call('scan:run'),
   savePages: call('save:pages'),
+  pickFiles: call('files:pick'),
   reveal: call('file:reveal')
 });
