@@ -56,10 +56,17 @@ Var AnimIdx
 Var AnimImg
 Function WelcomeAnimShow
   InitPluginsDir
-  File "/oname=$PLUGINSDIR\wa1.bmp" "welcome-1.bmp"
-  File "/oname=$PLUGINSDIR\wa2.bmp" "welcome-2.bmp"
-  File "/oname=$PLUGINSDIR\wa3.bmp" "welcome-3.bmp"
-  File "/oname=$PLUGINSDIR\wa4.bmp" "welcome-4.bmp"
+  ${If} $LANGUAGE == 1033
+    File "/oname=$PLUGINSDIR\wa1.bmp" "welcome-en-1.bmp"
+    File "/oname=$PLUGINSDIR\wa2.bmp" "welcome-en-2.bmp"
+    File "/oname=$PLUGINSDIR\wa3.bmp" "welcome-en-3.bmp"
+    File "/oname=$PLUGINSDIR\wa4.bmp" "welcome-en-4.bmp"
+  ${Else}
+    File "/oname=$PLUGINSDIR\wa1.bmp" "welcome-1.bmp"
+    File "/oname=$PLUGINSDIR\wa2.bmp" "welcome-2.bmp"
+    File "/oname=$PLUGINSDIR\wa3.bmp" "welcome-3.bmp"
+    File "/oname=$PLUGINSDIR\wa4.bmp" "welcome-4.bmp"
+  ${EndIf}
   StrCpy $AnimIdx 0
   StrCpy $AnimImg ""
   ${NSD_CreateTimer} WelcomeAnimTick 200
@@ -106,19 +113,19 @@ FunctionEnd
 !insertmacro MUI_RESERVEFILE_LANGDLL
 
 LangString APPTITLE ${LANG_POLISH} "Prosty Skan by Paker"
-LangString APPTITLE ${LANG_ENGLISH} "Prosty Skan by Paker"
+LangString APPTITLE ${LANG_ENGLISH} "Simple Scan by Paker"
 Name "$(APPTITLE)"
 BrandingText "$(APPTITLE) ${VERSION}"
 LangString T_WELCOME ${LANG_POLISH} "Prosty Skan by Paker"
-LangString T_WELCOME ${LANG_ENGLISH} "Prosty Skan by Paker"
+LangString T_WELCOME ${LANG_ENGLISH} "Simple Scan by Paker"
 LangString T_WELCOME_TEXT ${LANG_POLISH} "Prosty, darmowy skaner dokumentów z rodziny programów Paker – bez konta.$\r$\n$\r$\nWybierasz skaner, robisz podgląd, zapisujesz skany w stałym folderze jako PDF, JPG lub PNG i łączysz je z innymi plikami PDF.$\r$\n$\r$\nKliknij Dalej, aby kontynuować."
 LangString T_WELCOME_TEXT ${LANG_ENGLISH} "A simple, free document scanner from the Paker family of programs – no account needed.$\r$\n$\r$\nPick a scanner, preview, save scans to a permanent folder as PDF, JPG or PNG, and merge them with other PDF files.$\r$\n$\r$\nClick Next to continue."
 LangString T_FINISH ${LANG_POLISH} "Gotowe"
 LangString T_FINISH ${LANG_ENGLISH} "Done"
 LangString T_FINISH_TEXT ${LANG_POLISH} "Prosty Skan by Paker jest zainstalowany.$\r$\n$\r$\nProgram niczego nie wysyła z Twojego komputera. Skany zapisują się tylko w wybranym przez Ciebie folderze."
-LangString T_FINISH_TEXT ${LANG_ENGLISH} "Prosty Skan by Paker is installed.$\r$\n$\r$\nThe program sends nothing from your computer. Scans are saved only to the folder you choose."
+LangString T_FINISH_TEXT ${LANG_ENGLISH} "Simple Scan by Paker is installed.$\r$\n$\r$\nThe program sends nothing from your computer. Scans are saved only to the folder you choose."
 LangString T_RUN ${LANG_POLISH} "Uruchom Prosty Skan by Paker"
-LangString T_RUN ${LANG_ENGLISH} "Run Prosty Skan by Paker"
+LangString T_RUN ${LANG_ENGLISH} "Run Simple Scan by Paker"
 LangString M_X64 ${LANG_POLISH} "Ten program wymaga 64-bitowego Windows 10 lub 11."
 LangString M_X64 ${LANG_ENGLISH} "This program requires 64-bit Windows 10 or 11."
 LangString M_SHORTCUT ${LANG_POLISH} "Skaner dokumentów"
@@ -133,7 +140,11 @@ FunctionEnd
 Var FinImg
 Function FinishImgShow
   InitPluginsDir
-  File "/oname=$PLUGINSDIR\fin.bmp" "welcome.bmp"
+  ${If} $LANGUAGE == 1033
+    File "/oname=$PLUGINSDIR\fin.bmp" "welcome-en.bmp"
+  ${Else}
+    File "/oname=$PLUGINSDIR\fin.bmp" "welcome.bmp"
+  ${EndIf}
   ${NSD_SetStretchedImage} $mui.FinishPage.Image "$PLUGINSDIR\fin.bmp" $FinImg
 FunctionEnd
 
@@ -160,7 +171,9 @@ Section "Program" SecMain
 
   WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\App Paths\${EXE}" "" "$INSTDIR\${EXE}"
   Delete "$SMPROGRAMS\Scan by Paker.lnk"
-      CreateShortCut "$SMPROGRAMS\$(APPTITLE).lnk" "$INSTDIR\${EXE}" "" "$INSTDIR\${EXE}" 0 SW_SHOWNORMAL "" "$(M_SHORTCUT)"
+  Delete "$SMPROGRAMS\Prosty Skan by Paker.lnk"
+  Delete "$SMPROGRAMS\Simple Scan by Paker.lnk"
+  CreateShortCut "$SMPROGRAMS\$(APPTITLE).lnk" "$INSTDIR\${EXE}" "" "$INSTDIR\${EXE}" 0 SW_SHOWNORMAL "" "$(M_SHORTCUT)"
 
   WriteRegStr HKLM "${UNINSTKEY}" "DisplayName" "$(APPTITLE)"
   WriteRegStr HKLM "${UNINSTKEY}" "DisplayIcon" "$INSTDIR\${EXE},0"
@@ -209,6 +222,7 @@ Section "Uninstall"
   DeleteRegKey HKLM "Software\Paker\Scan"
   Delete "$SMPROGRAMS\Scan by Paker.lnk"
   Delete "$SMPROGRAMS\Prosty Skan by Paker.lnk"
+  Delete "$SMPROGRAMS\Simple Scan by Paker.lnk"
   ${un.GetFileName} "$INSTDIR" $0
   ${If} $0 == "Scan by Paker"
     RMDir /r "$INSTDIR"

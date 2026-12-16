@@ -5,12 +5,14 @@ const os = require('os');
 const path = require('path');
 
 const MOCK = process.env.SCAN_MOCK === '1';
+let T = (s) => s;
+function setTranslator(fn) { T = fn; }
 
 function run(cmd, args, opts = {}) {
   return new Promise((resolve, reject) => {
     execFile(cmd, args, { maxBuffer: 256 * 1024 * 1024, windowsHide: true, timeout: 5 * 60 * 1000, ...opts },
       (err, stdout, stderr) => {
-        if (err) return reject(new Error((stderr || err.message || '').toString().trim() || 'Błąd skanera'));
+        if (err) return reject(new Error((stderr || err.message || '').toString().trim() || T('Błąd skanera')));
         resolve(stdout.toString());
       });
   });
@@ -42,13 +44,13 @@ ConvertTo-Json -InputObject @($list) -Compress`);
   if (process.platform === 'linux') {
     let out;
     try { out = await run('scanimage', ['-f', '%d|%v %m%n']); }
-    catch (e) { throw new Error('Nie znaleziono SANE (polecenie scanimage). Zainstaluj pakiet sane-utils.'); }
+    catch (e) { throw new Error(T('Nie znaleziono SANE (polecenie scanimage). Zainstaluj pakiet sane-utils.')); }
     return out.split('\n').map(l => l.trim()).filter(Boolean).map(l => {
       const [id, name] = l.split('|');
       return { id, name: name || id };
     });
   }
-  throw new Error('Ten system nie jest jeszcze obsługiwany.');
+  throw new Error(T('Ten system nie jest jeszcze obsługiwany.'));
 }
 
 // ---------- Skanowanie ----------
@@ -69,7 +71,7 @@ $ErrorActionPreference='Stop'
 $dm = New-Object -ComObject WIA.DeviceManager
 $info = $null
 foreach ($d in $dm.DeviceInfos) { if ($d.DeviceID -eq '${esc(opts.deviceId)}') { $info = $d } }
-if ($info -eq $null) { throw 'Nie znaleziono skanera. Sprawdź, czy jest włączony i podłączony.' }
+if ($info -eq $null) { throw '${esc(T('Nie znaleziono skanera. Sprawdź, czy jest włączony i podłączony.'))}' }
 $dev = $info.Connect()
 function SetProp($props, $id, $val) {
   foreach ($p in $props) { if ($p.PropertyID -eq $id) { try { $p.Value = $val } catch {} ; return } }
@@ -100,7 +102,7 @@ $img = $item.Transfer('{B96B3CAF-0728-11D3-9D7B-0000F81EF32E}')
 $img.SaveFile('${esc(out)}')
 Write-Output 'OK'`;
     await PS(script);
-    if (!fs.existsSync(out)) throw new Error('Skaner nie zwrócił obrazu.');
+    if (!fs.existsSync(out)) throw new Error(T('Skaner nie zwrócił obrazu.'));
     return out;
   }
 
@@ -112,12 +114,12 @@ Write-Output 'OK'`;
       const chunks = []; let err = '';
       p.stdout.on('data', c => chunks.push(c));
       p.stderr.on('data', c => err += c);
-      p.on('close', code => code === 0 ? resolve(Buffer.concat(chunks)) : reject(new Error(err.trim() || 'Błąd skanowania')));
+      p.on('close', code => code === 0 ? resolve(Buffer.concat(chunks)) : reject(new Error(err.trim() || T('Błąd skanowania'))));
     });
     fs.writeFileSync(out, buf);
     return out;
   }
-  throw new Error('Ten system nie jest jeszcze obsługiwany.');
+  throw new Error(T('Ten system nie jest jeszcze obsługiwany.'));
 }
 
 // ---------- Symulacja (do testów bez skanera) ----------
@@ -150,4 +152,4 @@ function mockScan(opts, out) {
   return new Promise(res => setTimeout(() => { fs.writeFileSync(out, img.toPNG()); res(out); }, 900));
 }
 
-module.exports = { listScanners, scan, MOCK };
+module.exports = { listScanners, scan, MOCK, setTranslator };
