@@ -1,8 +1,8 @@
 {
   "name": "scan-by-paker",
-  "productName": "Scan by Paker",
-  "version": "0.2.0",
-  "description": "Scan by Paker – prosty program do skanowania dokumentów",
+  "productName": "Prosty Skan by Paker",
+  "version": "0.2.1",
+  "description": "Prosty Skan by Paker – prosty program do skanowania dokumentów",
   "main": "src/main.js",
   "author": "jkusa87-art",
   "license": "MIT",
@@ -21,7 +21,7 @@
   },
   "build": {
     "appId": "com.paker.scan",
-    "productName": "Scan by Paker",
+    "productName": "Prosty Skan by Paker",
     "files": [
       "src/**/*",
       "build/icon.png",

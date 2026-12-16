@@ -1,8 +1,8 @@
-﻿; Instalator „Scan by Paker” – NSIS 3, kodowanie UTF-8
+﻿; Instalator „Prosty Skan by Paker” – NSIS 3, kodowanie UTF-8
 Unicode true
 ManifestDPIAware true
-!define APPNAME "Scan by Paker"
-!define EXE "Scan by Paker.exe"
+!define APPNAME "Prosty Skan by Paker"
+!define EXE "Prosty Skan by Paker.exe"
 !ifndef VERSION
   !define VERSION "1.0.4"
 !endif
@@ -105,20 +105,20 @@ FunctionEnd
 !include "langpage.nsh"
 !insertmacro MUI_RESERVEFILE_LANGDLL
 
-LangString APPTITLE ${LANG_POLISH} "Scan by Paker"
-LangString APPTITLE ${LANG_ENGLISH} "Scan by Paker"
+LangString APPTITLE ${LANG_POLISH} "Prosty Skan by Paker"
+LangString APPTITLE ${LANG_ENGLISH} "Prosty Skan by Paker"
 Name "$(APPTITLE)"
 BrandingText "$(APPTITLE) ${VERSION}"
-LangString T_WELCOME ${LANG_POLISH} "Scan by Paker"
-LangString T_WELCOME ${LANG_ENGLISH} "Scan by Paker"
+LangString T_WELCOME ${LANG_POLISH} "Prosty Skan by Paker"
+LangString T_WELCOME ${LANG_ENGLISH} "Prosty Skan by Paker"
 LangString T_WELCOME_TEXT ${LANG_POLISH} "Prosty, darmowy skaner dokumentów z rodziny programów Paker – bez konta.$\r$\n$\r$\nWybierasz skaner, robisz podgląd, zapisujesz skany w stałym folderze jako PDF, JPG lub PNG i łączysz je z innymi plikami PDF.$\r$\n$\r$\nKliknij Dalej, aby kontynuować."
 LangString T_WELCOME_TEXT ${LANG_ENGLISH} "A simple, free document scanner from the Paker family of programs – no account needed.$\r$\n$\r$\nPick a scanner, preview, save scans to a permanent folder as PDF, JPG or PNG, and merge them with other PDF files.$\r$\n$\r$\nClick Next to continue."
 LangString T_FINISH ${LANG_POLISH} "Gotowe"
 LangString T_FINISH ${LANG_ENGLISH} "Done"
-LangString T_FINISH_TEXT ${LANG_POLISH} "Scan by Paker jest zainstalowany.$\r$\n$\r$\nProgram niczego nie wysyła z Twojego komputera. Skany zapisują się tylko w wybranym przez Ciebie folderze."
-LangString T_FINISH_TEXT ${LANG_ENGLISH} "Scan by Paker is installed.$\r$\n$\r$\nThe program sends nothing from your computer. Scans are saved only to the folder you choose."
-LangString T_RUN ${LANG_POLISH} "Uruchom Scan by Paker"
-LangString T_RUN ${LANG_ENGLISH} "Run Scan by Paker"
+LangString T_FINISH_TEXT ${LANG_POLISH} "Prosty Skan by Paker jest zainstalowany.$\r$\n$\r$\nProgram niczego nie wysyła z Twojego komputera. Skany zapisują się tylko w wybranym przez Ciebie folderze."
+LangString T_FINISH_TEXT ${LANG_ENGLISH} "Prosty Skan by Paker is installed.$\r$\n$\r$\nThe program sends nothing from your computer. Scans are saved only to the folder you choose."
+LangString T_RUN ${LANG_POLISH} "Uruchom Prosty Skan by Paker"
+LangString T_RUN ${LANG_ENGLISH} "Run Prosty Skan by Paker"
 LangString M_X64 ${LANG_POLISH} "Ten program wymaga 64-bitowego Windows 10 lub 11."
 LangString M_X64 ${LANG_ENGLISH} "This program requires 64-bit Windows 10 or 11."
 LangString M_SHORTCUT ${LANG_POLISH} "Skaner dokumentów"
@@ -141,6 +141,7 @@ Section "Program" SecMain
   SectionIn RO
   SetShellVarContext all
   ; zamknij działającą wersję (aktualizacja)
+  nsExec::Exec 'taskkill /im "Scan by Paker.exe" /f'
   nsExec::Exec 'taskkill /im "${EXE}" /f'
   Sleep 400
   ; folder instalacji zawsze kończy się na „Scan by Paker” – odinstalowanie nie usunie cudzych plików
@@ -151,6 +152,7 @@ Section "Program" SecMain
   SetOutPath "$INSTDIR"
   ; stary interfejs usuwany, by nie zostały nieużywane pliki po aktualizacji
   Delete "$INSTDIR\Uninstall Scan by Paker.exe"
+  Delete "$INSTDIR\Scan by Paker.exe"
   Delete "$DESKTOP\Scan by Paker.lnk"
   File /r /x "*.pdb" "${SRCDIR}\*.*"
   File "license.txt"
@@ -206,11 +208,13 @@ Section "Uninstall"
   DeleteRegKey HKLM "Software\Microsoft\Windows\CurrentVersion\App Paths\${EXE}"
   DeleteRegKey HKLM "Software\Paker\Scan"
   Delete "$SMPROGRAMS\Scan by Paker.lnk"
-      ${un.GetFileName} "$INSTDIR" $0
+  Delete "$SMPROGRAMS\Prosty Skan by Paker.lnk"
+  ${un.GetFileName} "$INSTDIR" $0
   ${If} $0 == "Scan by Paker"
     RMDir /r "$INSTDIR"
   ${Else}
     Delete "$INSTDIR\${EXE}"
+    Delete "$INSTDIR\Scan by Paker.exe"
     Delete "$INSTDIR\Odinstaluj.exe"
     RMDir "$INSTDIR"
   ${EndIf}

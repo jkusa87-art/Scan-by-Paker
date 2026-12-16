@@ -1,4 +1,4 @@
-# Scan by Paker – zeskanuje dokument
+# Prosty Skan by Paker – zeskanuje dokument
 
 Prosty program do skanowania dla Windows (WIA) i Linuksa (SANE).
 Wybór skanera, podgląd z zaznaczaniem obszaru, ustawienia, stały folder zapisu, PDF/JPG/PNG.
