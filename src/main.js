@@ -51,7 +51,7 @@ let win;
 function createWindow() {
   win = new BrowserWindow({
     width: 1180, height: 760, minWidth: 900, minHeight: 600,
-    title: 'Scan by Paker', icon: path.join(__dirname, 'icon.png'),
+    title: 'Prosty Skan by Paker', icon: path.join(__dirname, 'icon.png'),
     backgroundColor: '#f3f5f9', autoHideMenuBar: true,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false }
   });
@@ -139,7 +139,7 @@ ipcMain.handle('save:pages', async (_e, pages) => {
           const page = pdf.addPage([width * 72 / dpi, height * 72 / dpi]);
           page.drawImage(emb, { x: 0, y: 0, width: width * 72 / dpi, height: height * 72 / dpi });
         }
-        pdf.setProducer('Scan by Paker'); pdf.setTitle(base);
+        pdf.setProducer('Prosty Skan by Paker'); pdf.setTitle(base);
         return pdf.save();
       };
       if (settings.pdfMulti || hasPdfFiles) {
