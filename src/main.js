@@ -150,7 +150,7 @@ ipcMain.handle('save:pages', async (_e, pages) => {
           const page = pdf.addPage([width * 72 / dpi, height * 72 / dpi]);
           page.drawImage(emb, { x: 0, y: 0, width: width * 72 / dpi, height: height * 72 / dpi });
         }
-        pdf.setProducer('Prosty Skan by Paker'); pdf.setTitle(base);
+        pdf.setProducer('Prosty Skaner Dokumentów by Paker'); pdf.setTitle(base);
         return pdf.save();
       };
       if (settings.pdfMulti || hasPdfFiles) {
