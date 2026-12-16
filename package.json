@@ -21,9 +21,27 @@
   "build": {
     "appId": "com.paker.scan",
     "productName": "Scan by Paker",
-    "files": ["src/**/*", "build/icon.png", "package.json"],
-    "win": { "target": "nsis", "icon": "build/icon.png" },
-    "linux": { "target": "AppImage", "icon": "build/icon.png", "category": "Graphics" },
-    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true, "shortcutName": "Scan by Paker" }
+    "files": [
+      "src/**/*",
+      "build/icon.png",
+      "package.json"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.png",
+      "artifactName": "Scan-Windows.exe"
+    },
+    "linux": {
+      "target": "AppImage",
+      "icon": "build/icon.png",
+      "category": "Graphics"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "shortcutName": "Scan by Paker",
+      "guid": "PakerScan",
+      "artifactName": "Scan-Windows.exe"
+    }
   }
 }
