@@ -1191,6 +1191,36 @@
   "Tarama hatası",
   "扫描错误"
  ],
+ "Nie udało się odczytać obrazu strony {0}. Zeskanuj ją ponownie.": [
+  "Could not read the image of page {0}. Please scan it again.",
+  "Das Bild von Seite {0} konnte nicht gelesen werden. Bitte erneut scannen.",
+  "Impossible de lire l’image de la page {0}. Numérisez-la à nouveau.",
+  "No se pudo leer la imagen de la página {0}. Escanéela de nuevo.",
+  "Impossibile leggere l’immagine della pagina {0}. Scansionala di nuovo.",
+  "Não foi possível ler a imagem da página {0}. Digitalize-a novamente.",
+  "De afbeelding van pagina {0} kon niet worden gelezen. Scan deze opnieuw.",
+  "Obraz stránky {0} nelze přečíst. Naskenujte ji znovu.",
+  "Obraz strany {0} sa nepodarilo prečítať. Naskenujte ju znova.",
+  "Не вдалося прочитати зображення сторінки {0}. Відскануйте її ще раз.",
+  "Не удалось прочитать изображение страницы {0}. Отсканируйте её ещё раз.",
+  "{0}. sayfanın görüntüsü okunamadı. Lütfen yeniden tarayın.",
+  "无法读取第 {0} 页的图像。请重新扫描。"
+ ],
+ "Nie udało się odczytać pliku {0}: {1}": [
+  "Could not read the file {0}: {1}",
+  "Die Datei {0} konnte nicht gelesen werden: {1}",
+  "Impossible de lire le fichier {0} : {1}",
+  "No se pudo leer el archivo {0}: {1}",
+  "Impossibile leggere il file {0}: {1}",
+  "Não foi possível ler o arquivo {0}: {1}",
+  "Het bestand {0} kon niet worden gelezen: {1}",
+  "Soubor {0} nelze přečíst: {1}",
+  "Súbor {0} sa nepodarilo prečítať: {1}",
+  "Не вдалося прочитати файл {0}: {1}",
+  "Не удалось прочитать файл {0}: {1}",
+  "{0} dosyası okunamadı: {1}",
+  "无法读取文件 {0}：{1}"
+ ],
  "Brak stron do zapisania.": [
   "There are no pages to save.",
   "Es gibt keine Seiten zum Speichern.",

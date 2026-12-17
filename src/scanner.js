@@ -98,7 +98,17 @@ SetProp $item.Properties 6149 $sx
 SetProp $item.Properties 6150 $sy
 SetProp $item.Properties 6151 $ex
 SetProp $item.Properties 6152 $ey
-$img = $item.Transfer('{B96B3CAF-0728-11D3-9D7B-0000F81EF32E}')
+$png = '{B96B3CAF-0728-11D3-9D7B-0000F81EF32E}'
+$img = $item.Transfer($png)
+# Wiele skanerów ignoruje żądany format i oddaje BMP – wtedy konwersja do PNG
+if ($img.FormatID -ne $png) {
+  try {
+    $ip = New-Object -ComObject WIA.ImageProcess
+    $ip.Filters.Add($ip.FilterInfos.Item('Convert').FilterID)
+    $ip.Filters.Item(1).Properties.Item('FormatID').Value = $png
+    $img = $ip.Apply($img)
+  } catch {}
+}
 $img.SaveFile('${esc(out)}')
 Write-Output 'OK'`;
     await PS(script);

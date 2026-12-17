@@ -107,8 +107,13 @@ ipcMain.handle('scan:run', async (_e, opts) => {
     const buf = fs.readFileSync(file);
     fs.unlink(file, () => {});
     const img = nativeImage.createFromBuffer(buf);
-    const { width, height } = img.getSize();
-    return { ok: true, dataUrl: 'data:image/png;base64,' + buf.toString('base64'), width, height, dpi: opts.dpi };
+    if (!img.isEmpty()) {
+      // zawsze oddajemy prawdziwy PNG
+      const { width, height } = img.getSize();
+      return { ok: true, dataUrl: 'data:image/png;base64,' + img.toPNG().toString('base64'), width, height, dpi: opts.dpi };
+    }
+    // format nieobsługiwany przez nativeImage (np. BMP/TIFF) – renderer przekonwertuje go do PNG
+    return { ok: true, dataUrl: `data:${sniffMime(buf)};base64,` + buf.toString('base64'), width: 0, height: 0, dpi: opts.dpi };
   } catch (e) { return { ok: false, error: e.message }; }
 });
 
@@ -122,8 +127,9 @@ ipcMain.handle('save:pages', async (_e, pages) => {
     const fmt = settings.format;
     const saved = [];
 
-    const toImage = (p) => {
+    const toImage = (p, i) => {
       let img = nativeImage.createFromDataURL(p.dataUrl);
+      if (img.isEmpty()) throw new Error(T('Nie udało się odczytać obrazu strony {0}. Zeskanuj ją ponownie.', i + 1));
       if (p.rotation) img = rotateImage(img, p.rotation);
       return img;
     };
@@ -135,13 +141,16 @@ ipcMain.handle('save:pages', async (_e, pages) => {
       const makePdf = async (list) => {
         const pdf = await PDFDocument.create();
         for (const p of list) {
+          const idx = pages.indexOf(p);
           if (p.kind === 'pdf') {
-            const src = await PDFDocument.load(fs.readFileSync(p.path), { ignoreEncryption: true });
-            const copied = await pdf.copyPages(src, src.getPageIndices());
-            copied.forEach(pg => pdf.addPage(pg));
+            try {
+              const src = await PDFDocument.load(fs.readFileSync(p.path), { ignoreEncryption: true });
+              const copied = await pdf.copyPages(src, src.getPageIndices());
+              copied.forEach(pg => pdf.addPage(pg));
+            } catch (e) { throw new Error(T('Nie udało się odczytać pliku {0}: {1}', p.name, e.message)); }
             continue;
           }
-          const img = toImage(p);
+          const img = toImage(p, idx);
           const { width, height } = img.getSize();
           const useJpeg = p.mode !== 'bw';
           const bytes = useJpeg ? img.toJPEG(settings.jpegQuality) : img.toPNG();
@@ -164,7 +173,7 @@ ipcMain.handle('save:pages', async (_e, pages) => {
       }
     } else {
       for (let i = 0; i < pages.length; i++) {
-        const img = toImage(pages[i]);
+        const img = toImage(pages[i], i);
         const ext = fmt === 'jpg' ? '.jpg' : '.png';
         const f = uniquePath(settings.folder, pages.length > 1 ? `${base}_${i + 1}` : base, ext);
         fs.writeFileSync(f, fmt === 'jpg' ? img.toJPEG(settings.jpegQuality) : img.toPNG());
@@ -204,6 +213,14 @@ ipcMain.handle('files:pick', async () => {
 });
 
 ipcMain.handle('file:reveal', (_e, f) => shell.showItemInFolder(f));
+
+function sniffMime(b) {
+  if (b[0] === 0x89 && b[1] === 0x50) return 'image/png';
+  if (b[0] === 0xFF && b[1] === 0xD8) return 'image/jpeg';
+  if (b[0] === 0x42 && b[1] === 0x4D) return 'image/bmp';
+  if ((b[0] === 0x49 && b[1] === 0x49) || (b[0] === 0x4D && b[1] === 0x4D)) return 'image/tiff';
+  return 'image/png';
+}
 
 // Obrót obrazu o wielokrotność 90° (bez zależności natywnych)
 function rotateImage(img, deg) {
