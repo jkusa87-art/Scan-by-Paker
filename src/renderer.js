@@ -176,6 +176,22 @@ async function addFiles() {
   $('view').addEventListener('load', drawSelection);
 })();
 
+// Skan w formacie, którego nie odczyta program (np. BMP ze skanera) → PNG przez canvas
+function normalizeScan(r) {
+  if (r.width > 0 && r.height > 0) return Promise.resolve(true);
+  return new Promise((res) => {
+    const im = new Image();
+    im.onload = () => {
+      if (!im.naturalWidth) return res(false);
+      const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
+      c.getContext('2d').drawImage(im, 0, 0);
+      r.dataUrl = c.toDataURL('image/png'); r.width = c.width; r.height = c.height; res(true);
+    };
+    im.onerror = () => res(false);
+    im.src = r.dataUrl;
+  });
+}
+
 // ---------- akcje ----------
 function scanOpts(extra = {}) {
   return { deviceId: $('scanner').value, dpi: S.dpi, mode: S.mode, source: S.source, region: null, ...extra };
@@ -187,6 +203,7 @@ async function doPreview() {
   const r = await window.api.scan(scanOpts({ dpi: 75, mode: 'color', region: null }));
   setBusy(false);
   if (!r.ok) { status(r.error, 'err'); showView(); return; }
+  await normalizeScan(r);
   previewImg = { dataUrl: r.dataUrl }; region = null; viewing = 'preview'; showView();
   status(T('Podgląd gotowy. Możesz zaznaczyć obszar myszką.'), 'ok');
 }
@@ -197,6 +214,7 @@ async function doScan() {
   const r = await window.api.scan(scanOpts({ region: region }));
   setBusy(false);
   if (!r.ok) { status(r.error, 'err'); showView(); return; }
+  if (!(await normalizeScan(r))) { status(T('Skaner nie zwrócił obrazu.'), 'err'); showView(); return; }
   pages.push({ dataUrl: r.dataUrl, dpi: S.dpi, mode: S.mode, rotation: 0, w: r.width, h: r.height });
   viewing = pages.length - 1; showView();
   if (S.autoSave) { await doSave(true); } else status(T('Zeskanowano stronę {0}. Zeskanuj kolejną lub zapisz.', pages.length), 'ok');
