@@ -15,6 +15,13 @@ function setBusyAnim(on) {
   animIdx = 0; const im = $('busyAnim'); im.src = 'anim/s1.png';
   animTimer = setInterval(() => { animIdx = (animIdx + 1) % 5; im.src = `anim/s${animIdx + 1}.png`; }, 350);
 }
+// logo w nagłówku: po najechaniu gra tę samą animację co ekran skanowania
+(function () {
+  const lg = document.querySelector('.logo'); if (!lg) return;
+  let t = null, i = 0;
+  lg.addEventListener('mouseenter', () => { clearInterval(t); i = 0; t = setInterval(() => { i = (i + 1) % 5; lg.src = `anim/s${i + 1}.png`; }, 200); });
+  lg.addEventListener('mouseleave', () => { clearInterval(t); t = null; lg.src = 'icon.png'; });
+})();
 function setBusy(on, text) {
   busy = on; setBusyAnim(on); $('busy').hidden = !on; if (text) $('busyText').textContent = text;
   for (const id of ['btnPreview', 'btnScan', 'btnRefresh']) $(id).disabled = on;
