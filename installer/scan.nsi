@@ -4,7 +4,7 @@ ManifestDPIAware true
 !define APPNAME "Prosty Skaner Dokumentów by Paker"
 !define EXE "Prosty Skaner Dokumentów by Paker.exe"
 !ifndef VERSION
-  !define VERSION "1.0.4"
+  !define VERSION "0.3.11"
 !endif
 !ifndef SRCDIR
   !define SRCDIR "dist\win-unpacked"
@@ -336,16 +336,10 @@ Section "Uninstall"
   Delete "$SMPROGRAMS\Simple Scan by Paker.lnk"
   Delete "$SMPROGRAMS\Prosty Skan by Paker.lnk"
   Delete "$SMPROGRAMS\$(APPTITLE).lnk"
-  ${un.GetFileName} "$INSTDIR" $0
-  ${If} $0 == "Scan by Paker"
-    RMDir /r "$INSTDIR"
-  ${Else}
-    Delete "$INSTDIR\${EXE}"
-    Delete "$INSTDIR\Scan by Paker.exe"
-    Delete "$INSTDIR\Prosty Skan by Paker.exe"
-    Delete "$INSTDIR\Odinstaluj.exe"
-    RMDir "$INSTDIR"
-  ${EndIf}
+  !include "uninstall-files.nsh"
+  Delete "$INSTDIR\license.txt"
+  Delete "$INSTDIR\Odinstaluj.exe"
+  RMDir "$INSTDIR"
   DeleteRegKey HKLM "${UNINSTKEY}"
   System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
 SectionEnd

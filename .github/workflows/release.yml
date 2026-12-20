@@ -1,25 +1,32 @@
 name: Build
 on:
   push:
-    branches: [main]
+    branches: ['test-*', 'wydaj-v*']
+  pull_request:
   workflow_dispatch:
+permissions:
+  contents: read
 jobs:
   win:
     runs-on: windows-latest
-    permissions: { contents: write }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - name: Budowa programu
         run: |
-          npm install
+          npm ci
+          node tests/installer.cjs
+          if ($LASTEXITCODE -ne 0) { throw 'Installer tests failed' }
+          foreach ($f in Get-ChildItem src -Filter *.js) { node --check $f.FullName; if ($LASTEXITCODE -ne 0) { throw 'JS syntax failed' } }
           npm run dist -- --publish never
       - name: Instalator (NSIS, styl rodziny Paker)
         shell: pwsh
         run: |
           if (-not (Test-Path "C:\Program Files (x86)\NSIS\makensis.exe")) { choco install nsis -y --no-progress }
           $v = node -p "require('./package.json').version"
+          node installer/generate-uninstall.js
+          if ($LASTEXITCODE -ne 0) { throw 'Manifest failed' }
           Push-Location installer
           & "C:\Program Files (x86)\NSIS\makensis.exe" /DVERSION=$v /DSRCDIR=..\dist\win-unpacked scan.nsi
           if ($LASTEXITCODE -ne 0) { throw "makensis failed" }
@@ -27,11 +34,24 @@ jobs:
           Copy-Item "installer\Scan-Setup-$v.exe" Scan-Windows.exe
           Copy-Item "installer\Scan-Setup-$v.exe" "Scan-Setup-$v.exe"
           "VER=$v" | Out-File -FilePath $env:GITHUB_ENV -Append
-      - uses: softprops/action-gh-release@v2
+      - name: Windows installation and update lifecycle
+        shell: pwsh
+        run: ./tests/install-lifecycle.ps1
+      - uses: actions/upload-artifact@v4
         with:
-          tag_name: v${{ env.VER }}
-          name: Scan by Paker ${{ env.VER }}
-          target_commitish: ${{ github.sha }}
-          files: |
-            Scan-Windows.exe
-            Scan-Setup-*.exe
+          name: windows
+          path: Scan-*.exe
+          if-no-files-found: error
+  publish:
+    needs: win
+    if: github.event_name != 'pull_request' && startsWith(github.ref, 'refs/heads/wydaj-v')
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: windows, path: dist }
+      - name: Verify and publish draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/publish.sh
