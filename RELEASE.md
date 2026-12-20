@@ -1,6 +1,6 @@
-## Scan by Paker 0.3.11
+## Scan by Paker 0.3.12
 
-- Bezpieczne odinstalowanie: usuwanie tylko plików zainstalowanych przez program, z zachowaniem innych dokumentów.
-- Secure uninstall: remove installed files only and preserve unrelated user documents.
-- Test instalacji, aktualizacji z 0.3.10 i odinstalowania Windows; wersje i sumy SHA-256 sprawdzane przed publikacją.
-- Windows installation, update from 0.3.10 and uninstall test; versions and SHA-256 verified before publication.
+- Spójne nazwy aplikacji i instalatora we wszystkich 14 językach katalogu; porządkowanie poprzednich skrótów menu Start.
+- Consistent app and installer names across all 14 catalog languages; cleanup of previous Start menu shortcuts.
+- Niezmienione identyfikatory instalacji i zachowanie danych użytkownika. / Installation identity and user data preserved.
+- Test aktualizacji z v0.3.11. / Upgrade test from v0.3.11.
