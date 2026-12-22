@@ -116,4 +116,5 @@ button.danger { color: var(--danger); } button.danger:hover:not(:disabled) { bor
 .dlgFoot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; } .dlgFoot .primary { min-width: 120px; }
 #dlg button:focus-visible, #ask button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 @media (max-width: 1300px) { .toolbar #viewInfo { display: none; } }
-@media (max-width: 1180px) { .toolbar #btnRescan span, .toolbar #btnDelPage span { display: none; } }
+@media (max-width: 1240px) { .toolbar #btnRescan span, .toolbar #btnDelPage span { display: none; } }
+@media (max-width: 1020px) { .toolbar { gap: 5px; padding: 10px 8px; } .toolbar .sep { display: none; } .toolbar button { padding: 7px 8px; } .toolbar .ico { margin-right: 0; } .toolbar button.icon { padding: 6px 8px; } }
