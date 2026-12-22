@@ -1,5 +1,7 @@
 # Prosty Skaner Dokumentów by Paker – zeskanuje i połączy w PDF
 
+[English](README.en.md)
+
 Prosty program do skanowania dla Windows (WIA) i Linuksa (SANE).
 Wybór skanera, podgląd z zaznaczaniem obszaru, ustawienia, stały folder zapisu, PDF/JPG/PNG.
 
