@@ -4,7 +4,7 @@ ManifestDPIAware true
 !define APPNAME "Prosty Skaner Dokumentów by Paker"
 !define EXE "Prosty Skaner Dokumentów by Paker.exe"
 !ifndef VERSION
-  !define VERSION "0.3.13"
+  !define VERSION "0.3.14"
 !endif
 !ifndef SRCDIR
   !define SRCDIR "dist\win-unpacked"
@@ -30,6 +30,7 @@ VIAddVersionKey "CompanyName" "Paker"
 !include "FileFunc.nsh"
 !include "LogicLib.nsh"
 !include "nsDialogs.nsh"
+!include "skroty.nsh"
 
 !define MUI_ICON "icon.ico"
 !define MUI_UNICON "icon.ico"
@@ -351,6 +352,7 @@ Section "Uninstall"
   Sleep 300
   DeleteRegKey HKLM "Software\Microsoft\Windows\CurrentVersion\App Paths\${EXE}"
   DeleteRegKey HKLM "Software\Paker\Scan"
+  !insertmacro PakerUsunSkroty "$INSTDIR\${EXE}" all
   Delete "$SMPROGRAMS\Prosty Skaner Dokumentów by Paker.lnk"
   Delete "$SMPROGRAMS\Simple Document Scanner by Paker.lnk"
   Delete "$SMPROGRAMS\Einfacher Dokumentenscanner by Paker.lnk"

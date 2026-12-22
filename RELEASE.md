@@ -1,5 +1,5 @@
-## Scan by Paker 0.3.13
+## Scan by Paker 0.3.14
 
-Nowy przycisk „Prześlij uwagi” w nagłówku. Otwiera Centrum zgłoszeń PakerSoft, a wiadomość trafia na pakersoft@gmail.com.
+Dezinstalator usuwa skróty programu z pulpitu i menu Start, a obce zostawia. Linki i dolny pasek prowadzą na pakersoft.com. Nowy dolny pasek z przyciskiem „Prześlij uwagi”.
 
-New “Send feedback” button in the header. It opens the PakerSoft Feedback Center, and the message goes to pakersoft@gmail.com.
+The uninstaller removes the program’s shortcuts from the desktop and Start menu and leaves others alone. Links and the bottom bar point to pakersoft.com. New bottom bar with a “Send feedback” button.

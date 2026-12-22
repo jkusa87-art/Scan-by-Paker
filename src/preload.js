@@ -10,5 +10,4 @@ contextBridge.exposeInMainWorld('api', {
   savePages: call('save:pages'),
   pickFiles: call('files:pick'),
   reveal: call('file:reveal'),
-  feedback: call('feedback:open')
 });

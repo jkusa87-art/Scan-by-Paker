@@ -18,10 +18,10 @@ $nested = Join-Path $dir 'resources\user-notes.txt'
 Set-Content $sentinel 'user-file-preserve'
 Set-Content $nested 'nested-user-file-preserve'
 Install-Scan (Resolve-Path 'Scan-Windows.exe').Path
-if (!(Test-Path $app) -or (Get-ItemProperty $key).DisplayVersion -ne '0.3.13') { throw 'Update version mismatch' }
+if (!(Test-Path $app) -or (Get-ItemProperty $key).DisplayVersion -ne '0.3.14') { throw 'Update version mismatch' }
 if ((Get-Content $sentinel) -ne 'user-file-preserve' -or (Get-Content $nested) -ne 'nested-user-file-preserve') { throw 'Update overwrote user files' }
 $uninstaller = Join-Path $dir 'Odinstaluj.exe'
 $p = Start-Process -FilePath $uninstaller -ArgumentList "/S _?=$dir" -Wait -PassThru
 if ($p.ExitCode -ne 0 -or (Test-Path $app) -or (Test-Path $key)) { throw 'Uninstall failed' }
 if ((Get-Content $sentinel) -ne 'user-file-preserve' -or (Get-Content $nested) -ne 'nested-user-file-preserve') { throw 'Uninstall deleted user files' }
-Write-Host 'Install v0.3.11, upgrade to 0.3.13 and uninstall with both user files preserved: OK'
+Write-Host 'Install v0.3.11, upgrade to 0.3.14 and uninstall with both user files preserved: OK'

@@ -2,7 +2,7 @@
 <html lang="pl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https://pakersoft.com; connect-src 'self' https://pakersoft.com; style-src 'self' 'unsafe-inline'; script-src 'self'">
 <title>Prosty Skaner Dokumentów by Paker</title>
 <link rel="stylesheet" href="style.css">
 </head>
@@ -11,7 +11,6 @@
   <img src="icon.png" alt="" class="logo">
   <div class="title"><b id="appName">Prosty Skaner Dokumentów by Paker</b><span>zeskanuje i połączy w PDF</span></div>
   <div class="spacer"></div>
-  <button id="btnFeedback" class="ghost">Prześlij uwagi</button>
   <button id="btnOpenFolder" class="ghost" title="Otwórz folder ze skanami"><img class="ico" src="icons/gallery.png" alt=""> Folder ze skanami</button>
 </header>
 
@@ -141,5 +140,6 @@
 <script src="paker-theme.js"></script>
 <script src="i18n.js"></script>
 <script src="renderer.js"></script>
+<script src="paker-ads.js" data-app="scan" defer></script>
 </body>
 </html>

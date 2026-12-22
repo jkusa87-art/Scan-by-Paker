@@ -257,7 +257,6 @@ window.addEventListener('DOMContentLoaded', async () => {
   $('scanner').addEventListener('change', async () => { S = await window.api.setSettings({ lastScanner: $('scanner').value }); });
   $('btnRefresh').onclick = () => loadScanners();
   $('btnChooseFolder').onclick = async () => { const f = await window.api.chooseFolder(); if (f) { S.folder = f; refreshUi(); status(T('Folder zapisu zmieniony i zapamiętany: {0}', f), 'ok'); } };
-  $('btnFeedback').onclick = () => window.api.feedback();
   $('btnOpenFolder').onclick = $('btnOpenFolder2').onclick = () => window.api.openFolder();
   $('btnPreview').onclick = doPreview; $('btnScan').onclick = doScan;
   $('btnAddFiles').onclick = addFiles; $('btnSave').onclick = () => doSave(); $('btnClear').onclick = () => { pages = []; viewing = 'preview'; showView(); };

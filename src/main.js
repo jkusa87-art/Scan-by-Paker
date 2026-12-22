@@ -60,6 +60,9 @@ function createWindow() {
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false }
   });
   win.removeMenu();
+  // dolny pasek i „Prześlij uwagi”: tylko nasza strona i tylko w przeglądarce systemowej
+  win.webContents.setWindowOpenHandler(({ url }) => { if (/^https:\/\/pakersoft\.com\//.test(url)) shell.openExternal(url); return { action: 'deny' }; });
+  win.webContents.on('will-navigate', (e) => e.preventDefault());
   win.maximize();
   win.loadFile(path.join(__dirname, 'index.html'));
 }
@@ -213,7 +216,6 @@ ipcMain.handle('files:pick', async () => {
 });
 
 // Centrum zgłoszeń PakerSoft (e-mail na pakersoft@gmail.com)
-ipcMain.handle('feedback:open', () => shell.openExternal('https://pakersoft.com/feedback/index.html#' + new URLSearchParams({ app: 'scan', lang: curLang() === 'pl' ? 'pl' : 'en', version: app.getVersion(), platform: process.platform === 'win32' ? 'Windows' : 'Linux' })));
 ipcMain.handle('file:reveal', (_e, f) => shell.showItemInFolder(f));
 
 function sniffMime(b) {
