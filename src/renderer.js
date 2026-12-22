@@ -6,6 +6,9 @@ let region = null;          // {x,y,w,h} ułamki 0..1 na podglądzie
 let pages = [];             // { dataUrl, dpi, mode, rotation, w, h }
 let viewing = 'preview';    // 'preview' | indeks strony
 let busy = false;
+// Dokument zostaje w programie po zapisie: { name, folder, saved: [pliki], dirty }
+const freshDoc = () => ({ name: '', folder: '', saved: [], dirty: false });
+let doc = freshDoc();
 
 function status(msg, kind = '') { const s = $('status'); s.textContent = msg; s.className = kind; }
 let animTimer = null, animIdx = 0;
@@ -24,7 +27,8 @@ function setBusyAnim(on) {
 })();
 function setBusy(on, text) {
   busy = on; setBusyAnim(on); $('busy').hidden = !on; if (text) $('busyText').textContent = text;
-  for (const id of ['btnPreview', 'btnScan', 'btnRefresh']) $(id).disabled = on;
+  for (const id of ['btnPreview', 'btnScan', 'btnRefresh', 'btnRescan', 'btnDelPage', 'btnSave', 'btnClear', 'btnAddFiles']) $(id).disabled = on;
+  if (!on) refreshUi();
 }
 
 // ---------- ustawienia ----------
@@ -53,6 +57,7 @@ function bindSetting(id, key, type = 'value') {
     let v = type === 'check' ? el.checked : el.value;
     if (key === 'dpi' || key === 'jpegQuality') v = Number(v);
     S = await window.api.setSettings({ [key]: v });
+    if (doc.saved.length && ['format', 'jpegQuality', 'pdfMulti'].includes(key)) doc.dirty = true;
     refreshUi();
   });
 }
@@ -62,8 +67,12 @@ function refreshUi() {
   $('qualityRow').style.display = S.format === 'png' ? 'none' : '';
   $('multiRow').style.display = S.format === 'pdf' ? '' : 'none';
   $('qualityVal').textContent = S.jpegQuality;
-  $('btnSave').disabled = !pages.length;
-  $('btnClear').disabled = !pages.length;
+  $('btnSave').disabled = busy || !pages.length || (doc.saved.length > 0 && !doc.dirty);
+  $('btnClear').disabled = busy || !pages.length;
+  const page = typeof viewing === 'number' && !!pages[viewing];
+  $('btnRescan').hidden = $('btnDelPage').hidden = !page; $('btnClearSel').hidden = page;
+  $('docInfo').hidden = !pages.length || !doc.name;
+  $('docName').textContent = doc.name; $('docFolder').textContent = doc.folder || S.folder;
   $('pageCount').textContent = pages.length;
 }
 
@@ -129,18 +138,27 @@ function renderPages() {
     dn.onclick = (e) => { e.stopPropagation(); movePage(i, 1); };
     ord.append(up, dn);
     const x = document.createElement('button'); x.className = 'x'; x.textContent = '✕'; x.title = T('Usuń z listy');
-    x.onclick = (e) => { e.stopPropagation(); pages.splice(i, 1);
-      if (viewing === i) viewing = 'preview';
-      else if (typeof viewing === 'number' && viewing > i) viewing--;
-      refreshUi(); showView(); };
+    x.onclick = (e) => { e.stopPropagation(); removePage(i); };
     d.onclick = () => { if (p.kind === 'pdf') return; viewing = i; showView(); };
     d.append(thumb, m, ord, x); box.appendChild(d);
   });
   refreshUi();
 }
+function removePage(i) {
+  if (busy || !pages[i]) return;
+  pages.splice(i, 1); doc.dirty = true;
+  if (typeof viewing === 'number') {
+    if (viewing > i) viewing--;
+    if (viewing >= pages.length || !pages[viewing] || pages[viewing].kind === 'pdf') viewing = lastScanned();
+  }
+  if (!pages.length) doc = freshDoc();
+  showView(); status(T('Usunięto stronę {0}.', i + 1), 'ok');
+}
+function lastScanned() { for (let i = pages.length - 1; i >= 0; i--) if (pages[i].kind !== 'pdf') return i; return 'preview'; }
 function movePage(i, dir) {
   const j = i + dir; if (j < 0 || j >= pages.length) return;
   [pages[i], pages[j]] = [pages[j], pages[i]];
+  doc.dirty = true;
   if (viewing === i) viewing = j; else if (viewing === j) viewing = i;
   showView();
 }
@@ -148,7 +166,7 @@ async function addFiles() {
   const list = await window.api.pickFiles();
   if (!list.length) return;
   const errs = list.filter(f => f.kind === 'error');
-  for (const f of list) if (f.kind !== 'error') pages.push(f);
+  for (const f of list) if (f.kind !== 'error') { pages.push(f); doc.dirty = true; }
   showView();
   const added = list.length - errs.length;
   status(errs.length ? T('Dodano: {0}. Nie udało się otworzyć: {1}', added, errs.map(e => e.name).join(', ')) : T('Dodano plików: {0}. Ustaw kolejność strzałkami i kliknij Zapisz.', added), errs.length ? 'err' : 'ok');
@@ -214,32 +232,97 @@ async function doPreview() {
   previewImg = { dataUrl: r.dataUrl }; region = null; viewing = 'preview'; showView();
   status(T('Podgląd gotowy. Możesz zaznaczyć obszar myszką.'), 'ok');
 }
-async function doScan() {
+// replace: numer strony, którą nowy skan ma podmienić; bez niego skan jest kolejną stroną
+async function doScan(replace) {
+  if (busy) return;
   if (!$('scanner').value) return status(T('Najpierw wybierz skaner.'), 'err');
+  const old = typeof replace === 'number' ? pages[replace] : null;
+  const area = old ? (old.region || null) : region;
+  const back = viewing;
   setBusy(true, T('Skanowanie…')); $('frame').hidden = false; $('empty').hidden = true;
   status(T('Skanuję…'));
-  const r = await window.api.scan(scanOpts({ region: region }));
+  const r = await window.api.scan(scanOpts({ region: area }));
+  const good = r.ok && await normalizeScan(r);
   setBusy(false);
-  if (!r.ok) { status(r.error, 'err'); showView(); return; }
-  if (!(await normalizeScan(r))) { status(T('Skaner nie zwrócił obrazu.'), 'err'); showView(); return; }
-  pages.push({ dataUrl: r.dataUrl, dpi: S.dpi, mode: S.mode, rotation: 0, w: r.width, h: r.height });
-  viewing = pages.length - 1; showView();
-  if (S.autoSave) { await doSave(true); } else status(T('Zeskanowano stronę {0}. Zeskanuj kolejną lub zapisz.', pages.length), 'ok');
+  if (!good) { viewing = back; showView(); return status(r.ok ? T('Skaner nie zwrócił obrazu.') : r.error, 'err'); }
+  const page = { dataUrl: r.dataUrl, dpi: S.dpi, mode: S.mode, rotation: 0, w: r.width, h: r.height, region: area };
+  const at = old ? pages.indexOf(old) : -1;
+  // przy zapisie od razu każdy skan to osobny dokument, dopóki użytkownik nie zacznie poprzedniego poprawiać
+  if (!old && S.autoSave && doc.saved.length && !doc.dirty) { pages = []; doc = freshDoc(); }
+  const joined = !old && doc.saved.length > 0;
+  if (at >= 0) { pages[at] = page; viewing = at; } else { pages.push(page); viewing = pages.length - 1; }
+  doc.dirty = true; showView();
+  status(old ? T('Strona {0} zeskanowana od nowa.', viewing + 1) : T('Zeskanowano stronę {0}. Zeskanuj kolejną lub zapisz.', pages.length), 'ok');
+  if (S.autoSave) await saveDoc(); else if (S.askAfterScan) openDlg(viewing, joined);
 }
-async function doSave(clearAfter = false) {
-  if (!pages.length) return;
+async function saveDoc() {
+  if (!pages.length) return false;
   status(T('Zapisuję…'));
-  const r = await window.api.savePages(pages);
-  if (!r.ok) return status(r.error, 'err');
-  const names = r.files.map(f => f.split(/[\\/]/).pop()).join(', ');
-  status(T('Zapisano w folderze {0}: {1}', r.folder, names), 'ok');
-  if (clearAfter || confirmClear()) { pages = []; viewing = previewImg ? 'preview' : 'preview'; showView(); status(T('Zapisano w folderze {0}: {1}', r.folder, names), 'ok'); }
+  const r = await window.api.savePages(pages, { name: doc.name, folder: doc.folder, saved: doc.saved });
+  if (!r.ok) { status(r.error, 'err'); return r.error; }
+  doc = { name: r.name, folder: r.folder, saved: r.saved, dirty: false }; S.recentFolders = r.recentFolders;
+  showView();
+  status(T('Zapisano w folderze {0}: {1}', r.folder, r.files.map(f => f.split(/[\\/]/).pop()).join(', ')) + ' · ' + T('Dokument zostaje w programie, możesz go dalej zmieniać.'), 'ok');
+  return true;
 }
-function confirmClear() { return true; } // po zapisie lista jest czyszczona, żeby nie zapisać dwa razy
+// „Zapisz”: pierwszy raz pyta o nazwę i folder, potem zapisuje poprawki do tego samego pliku
+function doSave() { if (!doc.name && S.askAfterScan) openDlg(null); else saveDoc(); }
+function newDoc() { pages = []; doc = freshDoc(); viewing = 'preview'; showView(); status(''); }
+function clearDoc() { if (doc.dirty) { $('ask').hidden = false; $('askNo').focus(); } else newDoc(); }
+
+// ---------- okienko: nazwa, folder i co dalej ze stroną ----------
+let dlgPage = null;
+function fillFolders(sel) {
+  const list = [...new Set([sel, S.folder, ...(S.recentFolders || [])].filter(Boolean))];
+  $('dlgFolder').replaceChildren(...list.map(f => { const o = document.createElement('option'); o.value = f; o.textContent = f; return o; }));
+  $('dlgFolder').value = sel;
+}
+async function openDlg(page, joined = false) {
+  dlgPage = page; const scan = page !== null, shown = scan ? page : pages.findIndex(p => p.kind !== 'pdf');
+  $('dlgTitle').textContent = scan ? T('Zeskanowano') + ' · ' + T('Strona {0}', page + 1) : T('Nazwa i folder dokumentu');
+  $('dlgPage').hidden = !scan; $('dlgNew').hidden = !joined;
+  const im = $('dlgImg'), p = pages[shown]; im.parentElement.hidden = !p;
+  if (p) { im.src = p.dataUrl; im.style.transform = p.rotation ? `rotate(${p.rotation}deg)` : ''; im.className = p.rotation ? '' : 'up'; }
+  $('dlgErr').textContent = '';
+  const name = doc.name || await window.api.defaultName();
+  $('dlgName').value = name; fillFolders(doc.folder || S.folder);
+  $('dlg').hidden = false; $('dlgName').focus(); $('dlgName').select();
+}
+function keepDlg() { // nazwa i folder wpisane w okienku zostają przy dokumencie, także bez zapisu
+  const n = $('dlgName').value.trim(), f = $('dlgFolder').value;
+  if (n !== doc.name || f !== (doc.folder || S.folder)) doc.dirty = true;
+  doc.name = n; doc.folder = f;
+}
+function closeDlg() { if ($('dlg').hidden) return; keepDlg(); $('dlg').hidden = true; refreshUi(); }
+(function setupDlg() {
+  const act = (id, fn) => { $(id).onclick = () => { const i = dlgPage; closeDlg(); fn(i); }; };
+  $('dlgX').onclick = $('dlgClose').onclick = closeDlg;
+  act('dlgNext', () => doScan()); act('dlgAgain', (i) => doScan(i)); act('dlgDel', (i) => removePage(i));
+  $('dlgNew').onclick = async () => { // poprzedni dokument jest już zapisany, w programie zostaje tylko nowa strona
+    const p = pages[dlgPage]; pages = [p]; doc = freshDoc(); doc.dirty = true; viewing = 0; showView(); await openDlg(0);
+  };
+  $('dlgPick').onclick = async () => { const f = await window.api.pickFolder($('dlgFolder').value); if (f) fillFolders(f); };
+  $('dlgBox').onsubmit = async (e) => {
+    e.preventDefault(); keepDlg(); $('dlgSave').disabled = true;
+    const r = await saveDoc(); $('dlgSave').disabled = false;
+    if (r === true) $('dlg').hidden = true; else $('dlgErr').textContent = r || '';
+  };
+  let from = null;
+  for (const id of ['dlg', 'ask']) {
+    $(id).addEventListener('mousedown', (e) => { from = e.target; });
+    $(id).addEventListener('click', (e) => { if (e.target === $(id) && from === $(id)) { if (id === 'dlg') closeDlg(); else $('ask').hidden = true; } });
+  }
+  $('askNo').onclick = () => { $('ask').hidden = true; };
+  $('askYes').onclick = () => { $('ask').hidden = true; newDoc(); };
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { if (!$('ask').hidden) $('ask').hidden = true; else closeDlg(); }
+    else if (e.key === 'Delete' && $('dlg').hidden && $('ask').hidden && typeof viewing === 'number' && !/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) && !document.getElementById('paker-set')) removePage(viewing);
+  });
+})();
 
 function rotate(dir) {
   if (typeof viewing !== 'number') return status(T('Obracanie działa na zeskanowanych stronach.'));
-  const p = pages[viewing]; p.rotation = (((p.rotation || 0) + dir * 90) % 360 + 360) % 360; showView();
+  const p = pages[viewing]; p.rotation = (((p.rotation || 0) + dir * 90) % 360 + 360) % 360; doc.dirty = true; showView();
 }
 
 window.addEventListener('DOMContentLoaded', async () => {
@@ -247,7 +330,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   translateDom();
   bindSetting('source', 'source'); bindSetting('mode', 'mode'); bindSetting('dpi', 'dpi');
   bindSetting('format', 'format'); bindSetting('quality', 'jpegQuality');
-  bindSetting('namePattern', 'namePattern'); bindSetting('autoSave', 'autoSave', 'check');
+  bindSetting('namePattern', 'namePattern'); bindSetting('autoSave', 'autoSave', 'check'); bindSetting('askAfterScan', 'askAfterScan', 'check');
   bindSetting('pdfMulti', 'pdfMulti', 'check'); bindSetting('openAfterSave', 'openAfterSave', 'check');
   bindSetting('theme', 'theme');
   const ls = $('language'); ls.innerHTML = '<option value="auto">Auto</option>' + ['pl', ...I18N.CODES].map(c => `<option value="${c}">${I18N.NAMES[c]}</option>`).join('');
@@ -258,8 +341,10 @@ window.addEventListener('DOMContentLoaded', async () => {
   $('btnRefresh').onclick = () => loadScanners();
   $('btnChooseFolder').onclick = async () => { const f = await window.api.chooseFolder(); if (f) { S.folder = f; refreshUi(); status(T('Folder zapisu zmieniony i zapamiętany: {0}', f), 'ok'); } };
   $('btnOpenFolder').onclick = $('btnOpenFolder2').onclick = () => window.api.openFolder();
-  $('btnPreview').onclick = doPreview; $('btnScan').onclick = doScan;
-  $('btnAddFiles').onclick = addFiles; $('btnSave').onclick = () => doSave(); $('btnClear').onclick = () => { pages = []; viewing = 'preview'; showView(); };
+  $('btnPreview').onclick = doPreview; $('btnScan').onclick = () => doScan();
+  $('btnRescan').onclick = () => { if (typeof viewing === 'number') doScan(viewing); }; $('btnDelPage').onclick = () => { if (typeof viewing === 'number') removePage(viewing); };
+  $('docInfo').onclick = () => openDlg(null);
+  $('btnAddFiles').onclick = addFiles; $('btnSave').onclick = () => doSave(); $('btnClear').onclick = clearDoc;
   $('btnRotL').onclick = () => rotate(-1); $('btnRotR').onclick = () => rotate(1);
   $('btnClearSel').onclick = () => { region = null; drawSelection(); status(T('Skanowanie obejmie cały obszar.')); };
   refreshUi(); showView();

@@ -91,3 +91,29 @@ h3 .ico { width: 18px; height: 18px; margin: -2px 6px 0 0; border-radius: 4px; }
 button:disabled .ico { filter: grayscale(.6); }
 
 .busyAnim { width: 128px; height: 128px; }
+
+/* okienko po zeskanowaniu, przyciski strony i nazwa dokumentu */
+[hidden] { display: none !important; }
+.ic { width: 18px; height: 18px; vertical-align: -4px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.toolbar button { white-space: nowrap; }
+.toolbar #viewInfo { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin: 0; }
+button.danger { color: var(--danger); } button.danger:hover:not(:disabled) { border-color: var(--danger); }
+.docInfo { display: block; width: 100%; text-align: left; margin: 0 0 8px; padding: 6px 10px; }
+.docInfo b, .docInfo span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.docInfo span { color: var(--muted); font-size: 12px; }
+.dlg { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 12px; background: rgba(0,0,0,.45); }
+.dlgBox { width: min(680px, 100%); max-height: 100%; overflow: auto; padding: 16px 18px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel); box-shadow: 0 12px 40px rgba(0,0,0,.45); }
+.dlgBox.small { width: min(420px, 100%); } .dlgBox.small p { margin: 4px 0 16px; }
+.dlgHead { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; font-size: 17px; }
+.dlgX { border: 0; background: transparent; font-size: 24px; line-height: 1; width: 34px; height: 34px; padding: 0; }
+.dlgBody { display: flex; gap: 18px; }
+.dlgThumb { flex: 0 0 190px; height: 262px; display: flex; align-items: center; justify-content: center; overflow: hidden; border-radius: 8px; background: var(--stage); }
+.dlgThumb img { max-width: 178px; max-height: 178px; box-shadow: 0 2px 12px rgba(0,0,0,.3); }
+.dlgThumb img.up { max-height: 250px; }
+.dlgForm { flex: 1; min-width: 0; } .dlgForm label { margin: 0 0 10px; } .dlgForm label[for] { margin: 0 0 4px; }
+.dlgForm select { min-width: 0; } .dlgForm .row button { flex: none; }
+.dlgPage { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; } .dlgPage .wide { grid-column: 1 / -1; }
+.dlgFoot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; } .dlgFoot .primary { min-width: 120px; }
+#dlg button:focus-visible, #ask button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+@media (max-width: 1300px) { .toolbar #viewInfo { display: none; } }
+@media (max-width: 1180px) { .toolbar #btnRescan span, .toolbar #btnDelPage span { display: none; } }

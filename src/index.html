@@ -67,6 +67,7 @@
         <input type="text" id="namePattern" spellcheck="false">
         <span class="hint">Możesz użyć: {data} i {godzina}</span>
       </label>
+      <label class="check"><input type="checkbox" id="askAfterScan"> Pytaj o nazwę i folder po zeskanowaniu</label>
       <label class="check"><input type="checkbox" id="autoSave"> Zapisuj od razu po zeskanowaniu</label>
       <label class="check" id="multiRow"><input type="checkbox" id="pdfMulti"> Wiele stron w jednym pliku PDF</label>
       <label class="check"><input type="checkbox" id="openAfterSave"> Pokaż plik w folderze po zapisie</label>
@@ -109,6 +110,8 @@
       <button id="btnRotL" class="icon" title="Obróć w lewo">↶</button>
       <button id="btnRotR" class="icon" title="Obróć w prawo">↷</button>
       <button id="btnClearSel" class="ghost" title="Skanuj cały obszar"><img class="ico" src="icons/edges.png" alt=""> Cały obszar</button>
+      <button id="btnRescan" title="Zeskanuj tę stronę jeszcze raz i podmień ją" hidden><svg viewBox="0 0 24 24" class="ic"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 5v6h-6"/></svg><span> Skanuj tę stronę od nowa</span></button>
+      <button id="btnDelPage" class="danger" title="Usuń stronę (Delete)" hidden><svg viewBox="0 0 24 24" class="ic"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg><span> Usuń stronę</span></button>
       <div class="spacer"></div>
       <span id="viewInfo" class="hint"></span>
     </div>
@@ -129,14 +132,42 @@
 
   <aside id="pagesPanel">
     <h3>Strony i pliki do zapisu <span id="pageCount" class="badge">0</span></h3>
+    <button id="docInfo" class="docInfo" title="Zmień nazwę lub folder" hidden><b id="docName"></b><span id="docFolder"></span></button>
     <div id="pages"></div>
     <div class="panelBtns">
       <button id="btnAddFiles" class="ghost" title="Dodaj istniejące pliki PDF lub obrazy, aby połączyć je ze skanami"><img class="ico" src="icons/multipage.png" alt=""> Dodaj plik PDF / obraz…</button>
       <button id="btnSave" class="primary" disabled><img class="ico" src="icons/pdf.png" alt=""> Zapisz / połącz w PDF</button>
-      <button id="btnClear" class="ghost" disabled>Wyczyść listę</button>
+      <button id="btnClear" class="ghost" disabled>Nowy dokument</button>
     </div>
   </aside>
 </main>
+<div id="dlg" class="dlg" hidden>
+  <form id="dlgBox" class="dlgBox" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
+    <div class="dlgHead"><b id="dlgTitle"></b><button type="button" id="dlgX" class="dlgX" title="Zamknij">×</button></div>
+    <div class="dlgBody">
+      <div class="dlgThumb"><img id="dlgImg" alt=""></div>
+      <div class="dlgForm">
+        <label>Nazwa lub opis dokumentu<input type="text" id="dlgName" maxlength="120" autocomplete="off" spellcheck="true"></label>
+        <label for="dlgFolder">Folder</label>
+        <div class="row"><select id="dlgFolder"></select><button type="button" id="dlgPick">Zmień folder…</button></div>
+        <div id="dlgErr" class="hint err"></div>
+        <div id="dlgPage" class="dlgPage">
+          <button type="button" id="dlgNext" class="wide">Zeskanuj kolejną stronę</button>
+          <button type="button" id="dlgAgain">Skanuj tę stronę od nowa</button>
+          <button type="button" id="dlgDel" class="danger">Usuń stronę</button>
+          <button type="button" id="dlgNew" class="wide">Zacznij z tej strony nowy dokument</button>
+        </div>
+      </div>
+    </div>
+    <div class="dlgFoot"><button type="button" id="dlgClose">Zamknij</button><button type="submit" id="dlgSave" class="primary">Zapisz</button></div>
+  </form>
+</div>
+<div id="ask" class="dlg" hidden>
+  <div class="dlgBox small" role="alertdialog" aria-modal="true">
+    <p>Dokument ma niezapisane zmiany. Zacząć nowy i usunąć te strony z listy?</p>
+    <div class="dlgFoot"><button type="button" id="askNo">Wróć</button><button type="button" id="askYes" class="danger">Nowy dokument</button></div>
+  </div>
+</div>
 <script src="paker-theme.js"></script>
 <script src="i18n.js"></script>
 <script src="renderer.js"></script>

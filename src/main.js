@@ -3,6 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const { PDFDocument } = require('pdf-lib');
 const scanner = require('./scanner');
+const files = require('./files');
 const I18N = require('./i18n');
 
 const curLang = () => I18N.resolve(settings && settings.language, app.getLocale());
@@ -17,6 +18,8 @@ const defaults = () => ({
   format: 'pdf',          // pdf | jpg | png
   jpegQuality: 85,
   namePattern: I18N.resolve('auto', app.getLocale()) === 'pl' ? 'Skan_{data}_{godzina}' : 'Scan_{date}_{time}',
+  askAfterScan: true,     // po zeskanowaniu zapytaj o nazwę i folder
+  recentFolders: [],
   autoSave: false,        // zapisz od razu po skanowaniu
   pdfMulti: true,         // wiele stron w jednym PDF
   openAfterSave: false,
@@ -42,15 +45,8 @@ function buildName() {
   const godzina = `${pad(d.getHours())}-${pad(d.getMinutes())}-${pad(d.getSeconds())}`;
   let n = (settings.namePattern || 'Skan_{data}_{godzina}')
     .replace(/\{(data|date)\}/g, data).replace(/\{(godzina|time)\}/g, godzina);
-  n = n.replace(/[<>:"/\\|?*\x00-\x1f]/g, '_').trim() || 'Skan';
-  return n;
+  return files.clean(n);
 }
-function uniquePath(dir, base, ext) {
-  let p = path.join(dir, base + ext), i = 2;
-  while (fs.existsSync(p)) p = path.join(dir, `${base} (${i++})${ext}`);
-  return p;
-}
-
 let win;
 function createWindow() {
   win = new BrowserWindow({
@@ -96,6 +92,14 @@ ipcMain.handle('folder:open', async () => {
   fs.mkdirSync(settings.folder, { recursive: true });
   await shell.openPath(settings.folder);
 });
+// folder tylko dla jednego dokumentu – stały folder zapisu się nie zmienia
+ipcMain.handle('folder:pick', async (_e, from) => {
+  const r = await dialog.showOpenDialog(win, {
+    title: getT()('Folder dokumentu'), defaultPath: from || settings.folder, properties: ['openDirectory', 'createDirectory']
+  });
+  return r.canceled ? null : r.filePaths[0] || null;
+});
+ipcMain.handle('name:default', () => buildName());
 
 ipcMain.handle('scanners:list', async () => {
   getT();
@@ -121,14 +125,14 @@ ipcMain.handle('scan:run', async (_e, opts) => {
 });
 
 // pages: [{ dataUrl, dpi, rotation }]
-ipcMain.handle('save:pages', async (_e, pages) => {
+ipcMain.handle('save:pages', async (_e, pages, doc = {}) => {
   const T = getT();
   try {
     if (!pages || !pages.length) throw new Error(T('Brak stron do zapisania.'));
-    fs.mkdirSync(settings.folder, { recursive: true });
-    const base = buildName();
+    const dir = doc.folder || settings.folder;
+    const base = doc.name ? files.clean(doc.name) : buildName();
     const fmt = settings.format;
-    const saved = [];
+    const items = [];
 
     const toImage = (p, i) => {
       let img = nativeImage.createFromDataURL(p.dataUrl);
@@ -166,25 +170,24 @@ ipcMain.handle('save:pages', async (_e, pages) => {
         return pdf.save();
       };
       if (settings.pdfMulti || hasPdfFiles) {
-        const f = uniquePath(settings.folder, base, '.pdf');
-        fs.writeFileSync(f, await makePdf(pages)); saved.push(f);
+        items.push({ suffix: '', ext: '.pdf', bytes: await makePdf(pages) });
       } else {
-        for (let i = 0; i < pages.length; i++) {
-          const f = uniquePath(settings.folder, pages.length > 1 ? `${base}_${i + 1}` : base, '.pdf');
-          fs.writeFileSync(f, await makePdf([pages[i]])); saved.push(f);
-        }
+        for (let i = 0; i < pages.length; i++)
+          items.push({ suffix: pages.length > 1 ? `_${i + 1}` : '', ext: '.pdf', bytes: await makePdf([pages[i]]) });
       }
     } else {
       for (let i = 0; i < pages.length; i++) {
         const img = toImage(pages[i], i);
-        const ext = fmt === 'jpg' ? '.jpg' : '.png';
-        const f = uniquePath(settings.folder, pages.length > 1 ? `${base}_${i + 1}` : base, ext);
-        fs.writeFileSync(f, fmt === 'jpg' ? img.toJPEG(settings.jpegQuality) : img.toPNG());
-        saved.push(f);
+        items.push({ suffix: pages.length > 1 ? `_${i + 1}` : '', ext: fmt === 'jpg' ? '.jpg' : '.png', bytes: fmt === 'jpg' ? img.toJPEG(settings.jpegQuality) : img.toPNG() });
       }
     }
-    if (settings.openAfterSave && saved[0]) shell.showItemInFolder(saved[0]);
-    return { ok: true, files: saved, folder: settings.folder };
+    // najpierw całość w pamięci, dopiero potem zapis – błąd strony nie psuje wcześniej zapisanego pliku
+    const saved = await files.writeDocument({
+      dir, base, items, own: doc.saved || [], keep: pages.filter(p => p.kind === 'pdf').map(p => p.path), trash: (f) => shell.trashItem(f)
+    });
+    settings.recentFolders = [dir, ...(settings.recentFolders || []).filter(f => f !== dir)].slice(0, 6); saveSettings();
+    if (settings.openAfterSave && saved[0] && !(doc.saved || []).length) shell.showItemInFolder(saved[0].file);
+    return { ok: true, files: saved.map(s => s.file), saved, name: base, folder: dir, recentFolders: settings.recentFolders };
   } catch (e) { return { ok: false, error: e.message }; }
 });
 

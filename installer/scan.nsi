@@ -4,7 +4,7 @@ ManifestDPIAware true
 !define APPNAME "Prosty Skaner Dokumentów by Paker"
 !define EXE "Prosty Skaner Dokumentów by Paker.exe"
 !ifndef VERSION
-  !define VERSION "0.3.14"
+  !define VERSION "0.3.15"
 !endif
 !ifndef SRCDIR
   !define SRCDIR "dist\win-unpacked"

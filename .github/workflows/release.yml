@@ -18,6 +18,8 @@ jobs:
           npm ci
           node tests/installer.cjs
           if ($LASTEXITCODE -ne 0) { throw 'Installer tests failed' }
+          node tests/files.cjs
+          if ($LASTEXITCODE -ne 0) { throw 'Save tests failed' }
           foreach ($f in Get-ChildItem src -Filter *.js) { node --check $f.FullName; if ($LASTEXITCODE -ne 0) { throw 'JS syntax failed' } }
           npm run dist -- --publish never
       - name: Instalator (NSIS, styl rodziny Paker)
