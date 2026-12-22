@@ -212,6 +212,8 @@ ipcMain.handle('files:pick', async () => {
   return out;
 });
 
+// Centrum zgłoszeń PakerSoft (e-mail na pakersoft@gmail.com)
+ipcMain.handle('feedback:open', () => shell.openExternal('https://pakersoft.com/feedback/index.html#' + new URLSearchParams({ app: 'scan', lang: curLang() === 'pl' ? 'pl' : 'en', version: app.getVersion(), platform: process.platform === 'win32' ? 'Windows' : 'Linux' })));
 ipcMain.handle('file:reveal', (_e, f) => shell.showItemInFolder(f));
 
 function sniffMime(b) {

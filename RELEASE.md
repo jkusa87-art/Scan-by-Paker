@@ -1,6 +1,5 @@
-## Scan by Paker 0.3.12
+## Scan by Paker 0.3.13
 
-- Spójne nazwy aplikacji i instalatora we wszystkich 14 językach katalogu; porządkowanie poprzednich skrótów menu Start.
-- Consistent app and installer names across all 14 catalog languages; cleanup of previous Start menu shortcuts.
-- Niezmienione identyfikatory instalacji i zachowanie danych użytkownika. / Installation identity and user data preserved.
-- Test aktualizacji z v0.3.11. / Upgrade test from v0.3.11.
+Nowy przycisk „Prześlij uwagi” w nagłówku. Otwiera Centrum zgłoszeń PakerSoft, a wiadomość trafia na pakersoft@gmail.com.
+
+New “Send feedback” button in the header. It opens the PakerSoft Feedback Center, and the message goes to pakersoft@gmail.com.

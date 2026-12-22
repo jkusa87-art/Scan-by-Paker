@@ -5,6 +5,7 @@
   const CODES = ["en", "de", "fr", "es", "it", "pt", "nl", "cs", "sk", "uk", "ru", "tr", "zh"];
   const APP = ["Simple Document Scanner by Paker","Einfacher Dokumentenscanner by Paker","Scanner de documents simple by Paker","Escáner de documentos sencillo by Paker","Scanner di documenti semplice by Paker","Scanner de documentos simples by Paker","Eenvoudige documentscanner by Paker","Jednoduchý skener dokumentů by Paker","Jednoduchý skener dokumentov by Paker","Простий сканер документів by Paker","Простой сканер документов by Paker","Basit Belge Tarayıcı by Paker","简易文档扫描 by Paker"];
   const D = {
+ "Prześlij uwagi": ["Send feedback", "Feedback senden", "Envoyer un avis", "Enviar comentarios", "Invia feedback", "Enviar comentários", "Feedback sturen", "Poslat připomínky", "Poslať pripomienky", "Надіслати відгук", "Отправить отзыв", "Geri bildirim gönder", "发送反馈"],
  "zeskanuje i połączy w PDF": ["scans and merges into PDF", "scannt und fügt zu PDF zusammen", "numérise et fusionne en PDF", "escanea y une en PDF", "scansiona e unisce in PDF", "digitaliza e une em PDF", "scant en voegt samen tot pdf", "naskenuje a sloučí do PDF", "naskenuje a zlúči do PDF", "відскановує й об’єднує в PDF", "сканирует и объединяет в PDF", "tarar ve PDF’de birleştirir", "扫描并合并为 PDF"],
  "Folder ze skanami": [
   "Scans folder",
