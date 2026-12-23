@@ -166,7 +166,7 @@ async function addFiles() {
   const list = await window.api.pickFiles();
   if (!list.length) return;
   const errs = list.filter(f => f.kind === 'error');
-  for (const f of list) if (f.kind !== 'error') { pages.push(f); doc.dirty = true; }
+  for (const f of list) if (f.kind !== 'error') { pages.push(f); doc.dirty = true; doc.ask = true; }
   showView();
   const added = list.length - errs.length;
   status(errs.length ? T('Dodano: {0}. Nie udało się otworzyć: {1}', added, errs.map(e => e.name).join(', ')) : T('Dodano plików: {0}. Ustaw kolejność strzałkami i kliknij Zapisz.', added), errs.length ? 'err' : 'ok');
@@ -265,8 +265,8 @@ async function saveDoc() {
   status(T('Zapisano w folderze {0}: {1}', r.folder, r.files.map(f => f.split(/[\\/]/).pop()).join(', ')) + ' · ' + T('Dokument zostaje w programie, możesz go dalej zmieniać.'), 'ok');
   return true;
 }
-// „Zapisz”: pierwszy raz pyta o nazwę i folder, potem zapisuje poprawki do tego samego pliku
-function doSave() { if (!doc.name && S.askAfterScan) openDlg(null); else saveDoc(); }
+// „Zapisz”: pierwszy raz i po dodaniu plików z komputera pyta o nazwę i folder, potem zapisuje poprawki do tego samego pliku
+function doSave() { if (S.askAfterScan && (!doc.name || !doc.saved.length || doc.ask)) openDlg(null); else saveDoc(); }
 function newDoc() { pages = []; doc = freshDoc(); viewing = 'preview'; showView(); status(''); }
 function clearDoc() { if (doc.dirty) { $('ask').hidden = false; $('askNo').focus(); } else newDoc(); }
 
@@ -290,7 +290,8 @@ async function openDlg(page, joined = false) {
 }
 function keepDlg() { // nazwa i folder wpisane w okienku zostają przy dokumencie, także bez zapisu
   const n = $('dlgName').value.trim(), f = $('dlgFolder').value;
-  if (n !== doc.name || f !== (doc.folder || S.folder)) doc.dirty = true;
+  // po dodaniu plików nowa nazwa albo folder to nowy plik; wcześniej zapisany skan zostaje na miejscu
+  if (n !== doc.name || f !== (doc.folder || S.folder)) { doc.dirty = true; if (doc.ask) doc.saved = []; }
   doc.name = n; doc.folder = f;
 }
 function closeDlg() { if ($('dlg').hidden) return; keepDlg(); $('dlg').hidden = true; refreshUi(); }

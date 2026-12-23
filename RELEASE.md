@@ -1,5 +1,7 @@
-## Scan by Paker 0.3.16
+## Scan by Paker 0.3.17
 
-Okno ustawień wygląda tak samo we wszystkich programach Paker: „System”, „Jasny”, „Ciemny”, a pod nimi „Język systemu” (domyślnie) i 14 języków z flagami. Napisy nie są ucinane.
+- Po dodaniu plików z komputera do skanów przycisk „Zapisz” pyta o nazwę i miejsce zapisu. Wcześniej plik trafiał bez pytania do stałego folderu.
+- Gdy wpiszesz nową nazwę, powstaje nowy plik, a wcześniej zapisany skan zostaje na swoim miejscu.
 
-The settings window now looks the same in all Paker programs: “System”, “Light”, “Dark”, then “System language” (default) and 14 languages with flags. Labels are no longer cut off.
+- After adding files from the computer to your scans, “Save” now asks for the name and location. Before, the file went to the default folder without asking.
+- If you enter a new name, a new file is created and the scan you saved earlier stays where it was.
