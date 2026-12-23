@@ -70,10 +70,10 @@ function refreshUi() {
   $('btnSave').disabled = busy || !pages.length || (doc.saved.length > 0 && !doc.dirty);
   $('btnClear').disabled = busy || !pages.length;
   const page = typeof viewing === 'number' && !!pages[viewing];
-  $('btnRescan').hidden = $('btnDelPage').hidden = !page; $('btnClearSel').hidden = page;
+  $('btnDelPage').hidden = !page; $('btnRescan').hidden = !page || pages[viewing].kind === 'pdf'; $('btnClearSel').hidden = page;
   $('docInfo').hidden = !pages.length || !doc.name;
   $('docName').textContent = doc.name; $('docFolder').textContent = doc.folder || S.folder;
-  $('pageCount').textContent = pages.length;
+  $('pageCount').textContent = pageTotal();
 }
 
 // ---------- skanery ----------
@@ -100,13 +100,13 @@ function showView() {
   if (viewing === 'preview' && previewImg) { src = previewImg.dataUrl; info = T('Podgląd – zaznacz myszką obszar do zeskanowania'); }
   else if (typeof viewing === 'number' && pages[viewing]) {
     const p = pages[viewing]; src = p.dataUrl;
-    info = T('Strona {0} z {1} · {2}×{3} px · {4} DPI', viewing + 1, pages.length, p.w, p.h, p.dpi);
+    info = p.kind === 'pdf' ? `${T('Strona {0}', viewing + 1)} · ${p.name} · ${p.page + 1}/${p.pageCount}` : T('Strona {0} z {1} · {2}×{3} px · {4} DPI', viewing + 1, pages.length, p.w, p.h, p.dpi);
   }
   empty.hidden = !!src; frame.hidden = !src;
   if (src) {
     img.src = src;
     const rot = typeof viewing === 'number' ? (pages[viewing].rotation || 0) : 0;
-    img.style.transform = rot ? `rotate(${rot}deg)` : '';
+    img.style.transform = rot ? `rotate(${rot}deg)${rot % 180 ? ' scale(.8)' : ''}` : ''; frame.classList.toggle('bok', rot % 180 !== 0);
   }
   $('viewInfo').textContent = info;
   drawSelection();
@@ -125,12 +125,12 @@ function renderPages() {
   pages.forEach((p, i) => {
     const d = document.createElement('div'); d.className = 'thumb' + (viewing === i ? ' active' : '');
     let thumb;
-    if (p.kind === 'pdf') { thumb = document.createElement('div'); thumb.className = 'pdfIcon'; thumb.textContent = 'PDF'; }
-    else { thumb = document.createElement('img'); thumb.src = p.dataUrl; if (p.rotation) thumb.style.transform = `rotate(${p.rotation}deg)`; }
+    if (!p.dataUrl) { thumb = document.createElement('div'); thumb.className = 'pdfIcon'; thumb.textContent = 'PDF'; }
+    else { thumb = document.createElement('img'); thumb.src = p.dataUrl; if (p.rotation) thumb.style.transform = `rotate(${p.rotation}deg)${p.rotation % 180 ? ' scale(.74)' : ''}`; }
     const m = document.createElement('div'); m.className = 'meta';
     m.innerHTML = p.kind === 'pdf'
-      ? `<b></b>${T('{0} str.', p.pageCount)}` : `<b>${T('Strona {0}', i + 1)}</b>${p.dpi} DPI`;
-    if (p.kind === 'pdf') m.querySelector('b').textContent = p.name;
+      ? `<b>${Number.isInteger(p.page) ? T('Strona {0}', i + 1) : ''}</b><span></span>` : `<b>${T('Strona {0}', i + 1)}</b>${p.dpi} DPI`;
+    if (p.kind === 'pdf') { const all = !Number.isInteger(p.page), s = m.querySelector('span'); if (all) m.querySelector('b').textContent = p.name; s.textContent = all ? T('{0} str.', p.pageCount) : `${p.name} · ${p.page + 1}/${p.pageCount}`; s.title = p.name; s.className = 'fn'; }
     const ord = document.createElement('div'); ord.className = 'ord';
     const up = document.createElement('button'); up.textContent = '▲'; up.title = T('Przesuń wyżej');
     const dn = document.createElement('button'); dn.textContent = '▼'; dn.title = T('Przesuń niżej');
@@ -139,7 +139,7 @@ function renderPages() {
     ord.append(up, dn);
     const x = document.createElement('button'); x.className = 'x'; x.textContent = '✕'; x.title = T('Usuń z listy');
     x.onclick = (e) => { e.stopPropagation(); removePage(i); };
-    d.onclick = () => { if (p.kind === 'pdf') return; viewing = i; showView(); };
+    d.onclick = () => { if (!p.dataUrl) return; viewing = i; showView(); };
     d.append(thumb, m, ord, x); box.appendChild(d);
   });
   refreshUi();
@@ -149,12 +149,12 @@ function removePage(i) {
   pages.splice(i, 1); doc.dirty = true;
   if (typeof viewing === 'number') {
     if (viewing > i) viewing--;
-    if (viewing >= pages.length || !pages[viewing] || pages[viewing].kind === 'pdf') viewing = lastScanned();
+    if (viewing >= pages.length || !pages[viewing] || !pages[viewing].dataUrl) viewing = lastScanned();
   }
   if (!pages.length) doc = freshDoc();
   showView(); status(T('Usunięto stronę {0}.', i + 1), 'ok');
 }
-function lastScanned() { for (let i = pages.length - 1; i >= 0; i--) if (pages[i].kind !== 'pdf') return i; return 'preview'; }
+function lastScanned() { for (let i = pages.length - 1; i >= 0; i--) if (pages[i].dataUrl) return i; return 'preview'; }
 function movePage(i, dir) {
   const j = i + dir; if (j < 0 || j >= pages.length) return;
   [pages[i], pages[j]] = [pages[j], pages[i]];
@@ -162,11 +162,33 @@ function movePage(i, dir) {
   if (viewing === i) viewing = j; else if (viewing === j) viewing = i;
   showView();
 }
+// PDF z komputera rozkładamy na strony, żeby było widać, co trafi do dokumentu, i dało się usunąć zbędne
+const PDF_MAX = 100; let pdfLib = null;
+function splitPdf(f) {
+  const { data, ...one } = f; if (f.pageCount > PDF_MAX) return [one];
+  const list = Array.from({ length: f.pageCount }, (_, i) => ({ ...one, page: i, rotation: 0 }));
+  drawPdf(data, list).catch(() => {}); // bez podglądu strona i tak się zapisze
+  return list;
+}
+async function drawPdf(data, list) {
+  if (!pdfLib) { pdfLib = await import('./pdfjs/pdf.min.mjs'); pdfLib.GlobalWorkerOptions.workerSrc = new URL('pdfjs/pdf.worker.min.mjs', location.href).href; }
+  const pdf = await pdfLib.getDocument({ data: new Uint8Array(data), isEvalSupported: false }).promise;
+  try {
+    for (const p of list) {
+      if (!pages.includes(p)) continue;
+      const pg = await pdf.getPage(p.page + 1), v1 = pg.getViewport({ scale: 1 }), v = pg.getViewport({ scale: 1100 / Math.max(v1.width, v1.height) });
+      const c = document.createElement('canvas'); c.width = Math.ceil(v.width); c.height = Math.ceil(v.height);
+      await pg.render({ canvasContext: c.getContext('2d'), viewport: v }).promise; p.dataUrl = c.toDataURL('image/jpeg', 0.85); pg.cleanup();
+      if (!busy) renderPages();
+    }
+  } finally { pdf.destroy(); }
+}
+const pageTotal = () => pages.reduce((n, p) => n + (p.kind === 'pdf' && !Number.isInteger(p.page) ? p.pageCount : 1), 0);
 async function addFiles() {
   const list = await window.api.pickFiles();
   if (!list.length) return;
   const errs = list.filter(f => f.kind === 'error');
-  for (const f of list) if (f.kind !== 'error') { pages.push(f); doc.dirty = true; doc.ask = true; }
+  for (const f of list) if (f.kind !== 'error') { pages.push(...(f.kind === 'pdf' ? splitPdf(f) : [f])); doc.dirty = true; doc.ask = true; }
   showView();
   const added = list.length - errs.length;
   status(errs.length ? T('Dodano: {0}. Nie udało się otworzyć: {1}', added, errs.map(e => e.name).join(', ')) : T('Dodano plików: {0}. Ustaw kolejność strzałkami i kliknij Zapisz.', added), errs.length ? 'err' : 'ok');
@@ -258,7 +280,7 @@ async function doScan(replace) {
 async function saveDoc() {
   if (!pages.length) return false;
   status(T('Zapisuję…'));
-  const r = await window.api.savePages(pages, { name: doc.name, folder: doc.folder, saved: doc.saved });
+  const r = await window.api.savePages(pages.map(p => p.kind === 'pdf' ? { ...p, dataUrl: undefined } : p), { name: doc.name, folder: doc.folder, saved: doc.saved });
   if (!r.ok) { status(r.error, 'err'); return r.error; }
   doc = { name: r.name, folder: r.folder, saved: r.saved, dirty: false }; S.recentFolders = r.recentFolders;
   showView();
@@ -278,12 +300,12 @@ function fillFolders(sel) {
   $('dlgFolder').value = sel;
 }
 async function openDlg(page, joined = false) {
-  dlgPage = page; const scan = page !== null, shown = scan ? page : pages.findIndex(p => p.kind !== 'pdf');
+  dlgPage = page; const scan = page !== null, shown = scan ? page : pages.findIndex(p => p.dataUrl);
   $('dlgTitle').textContent = scan ? T('Zeskanowano') + ' · ' + T('Strona {0}', page + 1) : T('Nazwa i folder dokumentu');
   $('dlgPage').hidden = !scan; $('dlgNew').hidden = !joined;
   const im = $('dlgImg'), p = pages[shown]; im.parentElement.hidden = !p;
   if (p) { im.src = p.dataUrl; im.style.transform = p.rotation ? `rotate(${p.rotation}deg)` : ''; im.className = p.rotation ? '' : 'up'; }
-  $('dlgErr').textContent = '';
+  $('dlgErr').textContent = ''; $('dlgCount').hidden = scan; $('dlgCount').textContent = T('Stron w dokumencie: {0}', pageTotal());
   const name = doc.name || await window.api.defaultName();
   $('dlgName').value = name; fillFolders(doc.folder || S.folder);
   $('dlg').hidden = false; $('dlgName').focus(); $('dlgName').select();

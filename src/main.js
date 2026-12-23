@@ -1,7 +1,7 @@
 const { app, BrowserWindow, ipcMain, dialog, shell, nativeImage } = require('electron');
 const fs = require('fs');
 const path = require('path');
-const { PDFDocument } = require('pdf-lib');
+const { PDFDocument, degrees } = require('pdf-lib');
 const scanner = require('./scanner');
 const files = require('./files');
 const I18N = require('./i18n');
@@ -145,15 +145,18 @@ ipcMain.handle('save:pages', async (_e, pages, doc = {}) => {
     if (hasPdfFiles && fmt !== 'pdf')
       throw new Error(T('Na liście są pliki PDF – wybierz format zapisu PDF, aby je połączyć.'));
     if (fmt === 'pdf') {
+      const opened = new Map(); // ten sam plik otwieramy raz
       const makePdf = async (list) => {
         const pdf = await PDFDocument.create();
         for (const p of list) {
           const idx = pages.indexOf(p);
           if (p.kind === 'pdf') {
             try {
-              const src = await PDFDocument.load(fs.readFileSync(p.path), { ignoreEncryption: true });
-              const copied = await pdf.copyPages(src, src.getPageIndices());
-              copied.forEach(pg => pdf.addPage(pg));
+              let src = opened.get(p.path);
+              if (!src) opened.set(p.path, src = await PDFDocument.load(fs.readFileSync(p.path), { ignoreEncryption: true }));
+              // strona z listy albo (przy bardzo długim pliku) cały plik
+              const copied = await pdf.copyPages(src, Number.isInteger(p.page) ? [p.page] : src.getPageIndices());
+              for (const pg of copied) { if (p.rotation) pg.setRotation(degrees((pg.getRotation().angle + p.rotation) % 360)); pdf.addPage(pg); }
             } catch (e) { throw new Error(T('Nie udało się odczytać pliku {0}: {1}', p.name, e.message)); }
             continue;
           }
@@ -204,7 +207,7 @@ ipcMain.handle('files:pick', async () => {
     try {
       if (ext === '.pdf') {
         const doc = await PDFDocument.load(fs.readFileSync(f), { ignoreEncryption: true });
-        out.push({ kind: 'pdf', path: f, name, pageCount: doc.getPageCount() });
+        out.push({ kind: 'pdf', path: f, name, pageCount: doc.getPageCount(), data: fs.readFileSync(f) });
       } else {
         const buf = fs.readFileSync(f);
         const img = nativeImage.createFromBuffer(buf);

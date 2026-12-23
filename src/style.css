@@ -118,3 +118,5 @@ button.danger { color: var(--danger); } button.danger:hover:not(:disabled) { bor
 @media (max-width: 1300px) { .toolbar #viewInfo { display: none; } }
 @media (max-width: 1240px) { .toolbar #btnRescan span, .toolbar #btnDelPage span { display: none; } }
 @media (max-width: 1020px) { .toolbar { gap: 5px; padding: 10px 8px; } .toolbar .sep { display: none; } .toolbar button { padding: 7px 8px; } .toolbar .ico { margin-right: 0; } .toolbar button.icon { padding: 6px 8px; } }
+.thumb .meta { min-width: 0; } .thumb .meta .fn { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+#frame.bok { background: none; box-shadow: none; } #frame.bok #view { box-shadow: 0 4px 24px rgba(0,0,0,.25); }
