@@ -1,5 +1,5 @@
-## Scan by Paker 0.3.19
+## Scan by Paker 0.3.20
 
-**Język i wygląd są już tylko w jednym miejscu**, pod ikoną zębatki. Panel po lewej jest dzięki temu krótszy i zawiera same ustawienia skanowania.
+**Jeden folder na pliki.** Program domyślnie zapisuje w `Pobrane/Paker/Prosty Skaner Dokumentów`. Inny folder wybierzesz w ustawieniach. Pliki zapisane wcześniej zostają tam, gdzie są.
 
-**Language and appearance are now in one place only**, under the gear icon. The left panel is shorter and holds scanning settings only.
+**One folder for your files.** The program saves to `Downloads/Paker/Simple Document Scanner` by default. You can choose another folder in the settings. Files saved earlier stay where they are.
