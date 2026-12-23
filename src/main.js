@@ -5,7 +5,7 @@ const { PDFDocument, degrees } = require('pdf-lib');
 const scanner = require('./scanner');
 const files = require('./files');
 const I18N = require('./i18n');
-const saveDir = require('./paker-folder')('Prosty Skaner Dokumentów', 'Simple Document Scanner'); // Pobrane/Paker/<nazwa>
+const saveDir = require('./paker-folder')('Prosty Skaner Dokumentów', 'Simple Document Scanner'); // Pulpit/Paker/<nazwa>
 
 const curLang = () => I18N.resolve(settings && settings.language, app.getLocale());
 const getT = () => { const T = I18N.make(curLang()); scanner.setTranslator(T); return T; };
@@ -33,7 +33,7 @@ function loadSettings() {
   settingsFile = path.join(app.getPath('userData'), 'settings.json');
   settings = defaults();
   try { Object.assign(settings, JSON.parse(fs.readFileSync(settingsFile, 'utf8'))); } catch {}
-  // dawny domyślny folder (Dokumenty/Skany) zmienia się na Pobrane/Paker/…; zapisane skany zostają na miejscu
+  // dawny domyślny folder (Dokumenty/Skany) zmienia się na Pulpit/Paker/…; zapisane skany zostają na miejscu
   if (['Skany', 'Scans'].some((n) => settings.folder === path.join(app.getPath('documents'), n))) settings.folder = saveDir.standard();
 }
 function saveSettings() {
