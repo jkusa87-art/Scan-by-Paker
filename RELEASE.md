@@ -1,5 +1,5 @@
-## Scan by Paker 0.3.21
+## Scan by Paker 0.3.22
 
-Pasek na dole ma pełny napis „Zobacz na PakerSoft.com” w języku programu, a w wąskim oknie „PakerSoft.com”. Widać go także na telefonie trzymanym bokiem.
+Nowy przycisk „Jak to działa”: krótkie instrukcje do obejrzenia lub przeczytania, na prawdziwych ekranach programu, w 14 językach. Długa nazwa pliku na liście stron nie wchodzi już pod strzałki.
 
-The bar at the bottom now says “See on PakerSoft.com” in the program’s language, or “PakerSoft.com” in a narrow window. It also stays visible on a phone held sideways.
+New “How it works” button: short guides to watch or read, made with the app's real screens, in 14 languages. A long file name in the page list no longer runs under the arrows.

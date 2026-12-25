@@ -348,6 +348,18 @@ function rotate(dir) {
   const p = pages[viewing]; p.rotation = (((p.rotation || 0) + dir * 90) % 360 + 360) % 360; doc.dirty = true; showView();
 }
 
+// ---------- instrukcja „Jak to działa” (wspólna: pakersoft.com/pomoc) ----------
+$('howTo').onclick = () => {
+  const title = T('Jak to działa');
+  if (!navigator.onLine) return status(T('Do obejrzenia instrukcji potrzebny jest internet.'), 'err');
+  const dark = S.theme === 'dark' || (S.theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+  const g = pages.length ? 1 : 0, d = document.createElement('div'); d.className = 'dlg guide'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', title);
+  d.innerHTML = `<div class="dlgBox"><div class="dlgHead"><b>${title}</b><button type="button" class="dlgX" title="${T('Zamknij')}">×</button></div><iframe title="${title}" src="https://pakersoft.com/pomoc/?app=scan&amp;embed=1&amp;g=${g}&amp;lang=${S.lang || 'pl'}&amp;theme=${dark ? 'dark' : 'light'}"></iframe></div>`;
+  const key = (e) => { if (e.key === 'Escape') close(); }, close = () => { d.remove(); document.removeEventListener('keydown', key); $('howTo').focus(); };
+  document.addEventListener('keydown', key); d.onclick = (e) => { if (e.target === d || e.target.closest('.dlgX')) close(); };
+  document.body.appendChild(d); d.querySelector('.dlgX').focus();
+};
+
 window.addEventListener('DOMContentLoaded', async () => {
   S = await window.api.getSettings();
   translateDom();

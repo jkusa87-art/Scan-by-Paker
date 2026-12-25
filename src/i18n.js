@@ -5,6 +5,8 @@
   const CODES = ["en", "de", "fr", "es", "it", "pt", "nl", "cs", "sk", "uk", "ru", "tr", "zh"];
   const APP = ["Simple Document Scanner by Paker","Einfacher Dokumentenscanner by Paker","Scanner de documents simple by Paker","Escáner de documentos sencillo by Paker","Scanner di documenti semplice by Paker","Scanner de documentos simples by Paker","Eenvoudige documentscanner by Paker","Jednoduchý skener dokumentů by Paker","Jednoduchý skener dokumentov by Paker","Простий сканер документів by Paker","Простой сканер документов by Paker","Basit Belge Tarayıcı by Paker","简易文档扫描 by Paker"];
   const D = {
+ "Jak to działa": ["How it works", "So funktioniert es", "Comment ça marche", "Cómo funciona", "Come funziona", "Como funciona", "Zo werkt het", "Jak to funguje", "Ako to funguje", "Як це працює", "Как это работает", "Nasıl çalışır", "使用方法"],
+ "Do obejrzenia instrukcji potrzebny jest internet.": ["You need an internet connection to view the guide.", "Für die Anleitung wird eine Internetverbindung benötigt.", "Une connexion Internet est nécessaire pour voir le guide.", "Necesitas conexión a Internet para ver la guía.", "Per vedere la guida serve una connessione a Internet.", "É preciso internet para ver o guia.", "Voor de uitleg is een internetverbinding nodig.", "K zobrazení návodu je potřeba internet.", "Na zobrazenie návodu je potrebný internet.", "Для перегляду інструкції потрібен інтернет.", "Для просмотра инструкции нужен интернет.", "Kılavuzu görmek için internet gerekir.", "查看指南需要联网。"],
  "Stron w dokumencie: {0}": ["Pages in the document: {0}", "Seiten im Dokument: {0}", "Pages dans le document : {0}", "Páginas del documento: {0}", "Pagine nel documento: {0}", "Páginas no documento: {0}", "Pagina’s in het document: {0}", "Stran v dokumentu: {0}", "Strán v dokumente: {0}", "Сторінок у документі: {0}", "Страниц в документе: {0}", "Belgedeki sayfa sayısı: {0}", "文档页数：{0}"],
  "Pytaj o nazwę i folder po zeskanowaniu": ["Ask for name and folder after scanning", "Nach dem Scannen nach Name und Ordner fragen", "Demander le nom et le dossier après la numérisation", "Preguntar nombre y carpeta después de escanear", "Chiedi nome e cartella dopo la scansione", "Perguntar nome e pasta após digitalizar", "Na het scannen om naam en map vragen", "Po naskenování se zeptat na název a složku", "Po naskenovaní sa opýtať na názov a priečinok", "Питати назву й папку після сканування", "Спрашивать имя и папку после сканирования", "Taradıktan sonra ad ve klasör sor", "扫描后询问名称和文件夹"],
  "Skanuj tę stronę od nowa": ["Rescan this page", "Diese Seite neu scannen", "Renumériser cette page", "Volver a escanear esta página", "Riscansiona questa pagina", "Digitalizar esta página de novo", "Deze pagina opnieuw scannen", "Naskenovat stránku znovu", "Naskenovať stranu znova", "Сканувати цю сторінку знову", "Сканировать страницу заново", "Bu sayfayı yeniden tara", "重新扫描此页"],
@@ -1335,6 +1337,6 @@
     return l === 'pl' || CODES.includes(l) ? l : 'en';
   }
   function appName(lang) { return lang === 'pl' ? 'Prosty Skaner Dokumentów by Paker' : (APP[CODES.indexOf(lang)] || APP[0]); }
-  const api = { NAMES, CODES, make, resolve, appName };
+  const api = { NAMES, CODES, D, make, resolve, appName };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.I18N = api;
 })(this);
