@@ -8,6 +8,7 @@
   <a href="https://github.com/jkusa87-art/Scan-by-Paker/releases"><img src="https://img.shields.io/github/downloads/jkusa87-art/Scan-by-Paker/total?label=pobrania&style=for-the-badge" alt="Liczba pobrań"></a>
   <a href="LICENSE.txt"><img src="https://img.shields.io/badge/licencja-MIT-green?style=for-the-badge" alt="MIT"></a>
   <img src="https://img.shields.io/badge/działa%20na-Windows-blue?style=for-the-badge" alt="Windows">
+  <a href="https://pakersoft.com/pomoc/?app=scan&lang=pl"><img src="https://img.shields.io/badge/instrukcja-jak%20to%20działa-7c3aed?style=for-the-badge" alt="Instrukcja: jak to działa"></a>
   <a href="https://pakersoft.com/?app=scan"><img src="https://img.shields.io/badge/strona-pakersoft.com-c2410c?style=for-the-badge" alt="pakersoft.com"></a>
 </p>
 
@@ -28,6 +29,16 @@ Zawsze najnowsza wersja. Za darmo i bez konta.
 Windows może pokazać ostrzeżenie SmartScreen, bo pliki nie mają płatnego podpisu cyfrowego. Sumy kontrolne są w pliku `SHA256SUMS.txt` przy wydaniu.
 
 Wszystkie programy zainstalujesz i zaktualizujesz jednym kliknięciem w **[Menedżerze Paker](https://github.com/jkusa87-art/Paker-Menedzer)**.
+
+## 🎬 Jak to działa
+
+Krótkie animowane instrukcje krok po kroku, do obejrzenia albo przeczytania: **[zobacz wszystkie](https://pakersoft.com/pomoc/?app=scan&lang=pl)**.
+
+- [Zeskanuj dokument](https://pakersoft.com/pomoc/?app=scan&lang=pl&g=0)
+- [Wiele stron w jednym PDF](https://pakersoft.com/pomoc/?app=scan&lang=pl&g=1)
+- [Popraw stronę](https://pakersoft.com/pomoc/?app=scan&lang=pl&g=2)
+- [Dołącz istniejący PDF](https://pakersoft.com/pomoc/?app=scan&lang=pl&g=3)
+- [Nie widać skanera?](https://pakersoft.com/pomoc/?app=scan&lang=pl&g=4)
 
 ## 💬 Uwagi i pomysły
 

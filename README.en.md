@@ -8,6 +8,7 @@
   <a href="https://github.com/jkusa87-art/Scan-by-Paker/releases"><img src="https://img.shields.io/github/downloads/jkusa87-art/Scan-by-Paker/total?label=downloads&style=for-the-badge" alt="Downloads"></a>
   <a href="LICENSE.txt"><img src="https://img.shields.io/badge/license-MIT-green?style=for-the-badge" alt="MIT"></a>
   <img src="https://img.shields.io/badge/platform-Windows-blue?style=for-the-badge" alt="Windows">
+  <a href="https://pakersoft.com/pomoc/?app=scan&lang=en"><img src="https://img.shields.io/badge/guide-how%20it%20works-7c3aed?style=for-the-badge" alt="Guide: how it works"></a>
   <a href="https://pakersoft.com/?app=scan"><img src="https://img.shields.io/badge/website-pakersoft.com-c2410c?style=for-the-badge" alt="pakersoft.com"></a>
 </p>
 
@@ -28,6 +29,16 @@ Always the latest version. Free, no account needed.
 Windows may show a SmartScreen warning because the files have no paid digital signature. Checksums are in `SHA256SUMS.txt` next to the release.
 
 Install and update every program with one click in **[Paker App Manager](https://github.com/jkusa87-art/Paker-Menedzer)**.
+
+## 🎬 How it works
+
+Short animated step-by-step guides to watch or read: **[see them all](https://pakersoft.com/pomoc/?app=scan&lang=en)**.
+
+- [Scan a document](https://pakersoft.com/pomoc/?app=scan&lang=en&g=0)
+- [Many pages in one PDF](https://pakersoft.com/pomoc/?app=scan&lang=en&g=1)
+- [Fix a page](https://pakersoft.com/pomoc/?app=scan&lang=en&g=2)
+- [Add an existing PDF](https://pakersoft.com/pomoc/?app=scan&lang=en&g=3)
+- [Scanner not listed?](https://pakersoft.com/pomoc/?app=scan&lang=en&g=4)
 
 ## 💬 Feedback and ideas
 
