@@ -1,4 +1,5 @@
 const { app, BrowserWindow, ipcMain, dialog, shell, nativeImage } = require('electron');
+require('./menu-pol.js'); // Wklej pod prawym przyciskiem
 const fs = require('fs');
 const path = require('path');
 const { PDFDocument, degrees } = require('pdf-lib');
