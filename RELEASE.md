@@ -1,5 +1,5 @@
-## Scan by Paker 0.3.22
+## Scan by Paker 0.3.23
 
-Nowy przycisk „Jak to działa”: krótkie instrukcje do obejrzenia lub przeczytania, na prawdziwych ekranach programu, w 14 językach. Długa nazwa pliku na liście stron nie wchodzi już pod strzałki.
+Gdy pojawi się nowa wersja, program zapyta: „Aktualizuj” albo „Pomiń”. Pominięta wersja już nie wraca, a o następnej program zapyta znowu.
 
-New “How it works” button: short guides to watch or read, made with the app's real screens, in 14 languages. A long file name in the page list no longer runs under the arrows.
+When a new version is out, the program asks: “Update” or “Skip”. A skipped version does not come back, and the program asks again about the next one.
