@@ -16,5 +16,5 @@ function manifest(root) {
   if (!lines.some(line => line.startsWith('Delete '))) throw new Error('No files');
   return lines.join('\n') + '\n';
 }
-if (require.main === module) fs.writeFileSync(path.join(__dirname, 'uninstall-files.nsh'), manifest(path.resolve(__dirname, '../dist/win-unpacked')));
+if (require.main === module) fs.writeFileSync(path.join(__dirname, 'uninstall-files.nsh'), manifest(path.resolve(process.argv[2] || path.join(__dirname, '../dist/win-unpacked'))));
 module.exports = manifest;
