@@ -18,6 +18,10 @@ function run(cmd, args, opts = {}) {
   });
 }
 
+// Windows 7 ma PowerShell 2.0, bez ConvertTo-Json: lista wraca jako wiersze „id|nazwa” w base64.
+const OLD = parseInt(process.versions.electron, 10) === 22;
+const oldList = (t) => t.split(/\s+/).filter((l) => l.includes('|')).map((l) => { const [id, name] = l.split('|').map((x) => Buffer.from(x, 'base64').toString('utf8')); return { id, name: name || id }; });
+
 const PS = (script) => run('powershell.exe',
   ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', script]);
 
@@ -27,6 +31,14 @@ async function listScanners() {
     { id: 'mock-1', name: 'Skaner testowy (symulacja)' },
     { id: 'mock-2', name: 'Skaner testowy z podajnikiem (symulacja)' }
   ];
+  if (process.platform === 'win32' && OLD) {
+    const t = await PS(`
+$ErrorActionPreference='Stop'
+function B64($s) { [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes([string]$s)) }
+$dm = New-Object -ComObject WIA.DeviceManager
+foreach ($d in $dm.DeviceInfos) { if ($d.Type -eq 1) { (B64 $d.DeviceID) + '|' + (B64 $d.Properties.Item('Name').Value) } }`);
+    return oldList(t);
+  }
   if (process.platform === 'win32') {
     const out = await PS(`
 $ErrorActionPreference='Stop'

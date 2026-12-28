@@ -25,6 +25,7 @@ Zawsze najnowsza wersja. Za darmo i bez konta.
 | System | Plik |
 |---|---|
 | **Windows 10 i 11** | [`Scan-Windows.exe`](https://github.com/jkusa87-art/Scan-by-Paker/releases/latest/download/Scan-Windows.exe) |
+| **Windows 7, 8.1 i komputery 32-bitowe** (wersja testowa) | [`Scan-Windows7.exe`](https://github.com/jkusa87-art/Scan-by-Paker/releases/latest/download/Scan-Windows7.exe) – niesprawdzone na prawdziwym Windows 7 |
 
 Windows może pokazać ostrzeżenie SmartScreen, bo pliki nie mają płatnego podpisu cyfrowego. Sumy kontrolne są w pliku `SHA256SUMS.txt` przy wydaniu.
 
