@@ -39,6 +39,13 @@ jobs:
       - name: Windows installation and update lifecycle
         shell: pwsh
         run: ./tests/install-lifecycle.ps1
+      - name: Aktualizacja otwartego programu
+        shell: pwsh
+        run: |
+          node tests/wznowienie.cjs
+          if ($LASTEXITCODE -ne 0) { throw 'zapis pracy' }
+          Start-Process .\Scan-Windows.exe -ArgumentList '/S' -Wait
+          ./tests/wznowienie.ps1 -Setup Scan-Windows.exe -Exe "$env:ProgramFiles\Scan by Paker\Prosty Skaner Dokumentów by Paker.exe"
       - uses: actions/upload-artifact@v4
         with:
           name: windows

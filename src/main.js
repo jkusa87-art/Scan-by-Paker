@@ -67,12 +67,41 @@ function createWindow() {
   win.loadFile(path.join(__dirname, 'index.html'));
 }
 
-app.whenReady().then(() => {
-  loadSettings();
-  createWindow();
-  app.on('activate', () => { if (!BrowserWindow.getAllWindows().length) createWindow(); });
-});
-app.on('window-all-closed', () => app.quit());
+// ---------- aktualizacja otwartego programu (wznowienie.js) ----------
+// Niezapisane strony czekają w plikach na dysku. Kopia znika dopiero, gdy okno ją odtworzy (renderer.js: pakerZapiszPrace, resumeWork).
+const workDir = () => path.join(app.getPath('userData'), 'wznow'), nextDir = () => workDir() + '.nowe';
+const drop = (d) => fs.rmSync(d, { recursive: true, force: true });
+function keptWork() {
+  try { const w = JSON.parse(fs.readFileSync(path.join(workDir(), 'praca.json'), 'utf8')); return w.doc.dirty || Date.now() - w.at < 86400000 ? w : null; } catch { return null; }
+}
+async function saveWork() {
+  if (!win || win.isDestroyed()) return true;
+  const until = Date.now() + 18000;
+  const ok = await win.webContents.executeJavaScript('window.pakerZapiszPrace ? window.pakerZapiszPrace() : false').catch(() => false);
+  if (ok !== true || Date.now() > until) { drop(nextDir()); drop(workDir()); return false; }
+  win.webContents.session.flushStorageData();
+  await new Promise((r) => setTimeout(r, 1000)); // Chromium zapisuje localStorage na dysk w osobnym procesie
+  return true;
+}
+ipcMain.handle('work:begin', () => { drop(nextDir()); fs.mkdirSync(nextDir(), { recursive: true }); });
+ipcMain.handle('work:put', (_e, n, dataUrl) => fs.promises.writeFile(path.join(nextDir(), Number(n) + '.txt'), String(dataUrl)));
+ipcMain.handle('work:end', (_e, w) => { fs.writeFileSync(path.join(nextDir(), 'praca.json'), JSON.stringify({ ...w, at: Date.now() })); drop(workDir()); fs.renameSync(nextDir(), workDir()); return true; });
+ipcMain.handle('work:get', () => keptWork());
+ipcMain.handle('work:image', (_e, n) => fs.promises.readFile(path.join(workDir(), Number(n) + '.txt'), 'utf8').catch(() => null));
+ipcMain.handle('work:pdf', (_e, n) => { const p = ((keptWork() || {}).pages || [])[Number(n)]; return p && p.kind === 'pdf' ? fs.promises.readFile(p.path).catch(() => null) : null; });
+ipcMain.handle('work:done', () => drop(workDir()));
+
+if (!app.requestSingleInstanceLock()) app.quit();
+else {
+  app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
+  app.whenReady().then(() => {
+    loadSettings();
+    createWindow();
+    require('./wznowienie.js')(app, saveWork);
+    app.on('activate', () => { if (!BrowserWindow.getAllWindows().length) createWindow(); });
+  });
+  app.on('window-all-closed', () => app.quit());
+}
 
 // ---------- IPC ----------
 ipcMain.handle('settings:get', () => ({ ...settings, mock: scanner.MOCK, lang: curLang() }));

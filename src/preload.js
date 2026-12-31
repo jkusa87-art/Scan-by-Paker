@@ -12,4 +12,11 @@ contextBridge.exposeInMainWorld('api', {
   defaultName: call('name:default'),
   pickFiles: call('files:pick'),
   reveal: call('file:reveal'),
+  workBegin: call('work:begin'),
+  workPut: call('work:put'),
+  workEnd: call('work:end'),
+  workGet: call('work:get'),
+  workImage: call('work:image'),
+  workPdf: call('work:pdf'),
+  workDone: call('work:done'),
 });

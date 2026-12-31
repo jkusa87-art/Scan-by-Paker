@@ -6,6 +6,7 @@ let region = null;          // {x,y,w,h} ułamki 0..1 na podglądzie
 let pages = [];             // { dataUrl, dpi, mode, rotation, w, h }
 let viewing = 'preview';    // 'preview' | indeks strony
 let busy = false;
+let waiting = 0;            // trwa zapis dokumentu albo wybór plików
 // Dokument zostaje w programie po zapisie: { name, folder, saved: [pliki], dirty }
 const freshDoc = () => ({ name: '', folder: '', saved: [], dirty: false });
 let doc = freshDoc();
@@ -185,7 +186,7 @@ async function drawPdf(data, list) {
 }
 const pageTotal = () => pages.reduce((n, p) => n + (p.kind === 'pdf' && !Number.isInteger(p.page) ? p.pageCount : 1), 0);
 async function addFiles() {
-  const list = await window.api.pickFiles();
+  waiting++; const list = await window.api.pickFiles().finally(() => { waiting--; });
   if (!list.length) return;
   const errs = list.filter(f => f.kind === 'error');
   for (const f of list) if (f.kind !== 'error') { pages.push(...(f.kind === 'pdf' ? splitPdf(f) : [f])); doc.dirty = true; doc.ask = true; }
@@ -280,7 +281,7 @@ async function doScan(replace) {
 async function saveDoc() {
   if (!pages.length) return false;
   status(T('Zapisuję…'));
-  const r = await window.api.savePages(pages.map(p => p.kind === 'pdf' ? { ...p, dataUrl: undefined } : p), { name: doc.name, folder: doc.folder, saved: doc.saved });
+  waiting++; const r = await window.api.savePages(pages.map(p => p.kind === 'pdf' ? { ...p, dataUrl: undefined } : p), { name: doc.name, folder: doc.folder, saved: doc.saved }).finally(() => { waiting--; });
   if (!r.ok) { status(r.error, 'err'); return r.error; }
   doc = { name: r.name, folder: r.folder, saved: r.saved, dirty: false }; S.recentFolders = r.recentFolders;
   showView();
@@ -348,6 +349,31 @@ function rotate(dir) {
   const p = pages[viewing]; p.rotation = (((p.rotation || 0) + dir * 90) % 360 + 360) % 360; doc.dirty = true; showView();
 }
 
+// ---------- aktualizacja otwartego programu (wznowienie.js w procesie głównym) ----------
+// Zapamiętuje strony, ich kolejność i obroty, nazwę dokumentu i podgląd. false = teraz nie można zamknąć (skan, zapis, wybór plików).
+window.pakerZapiszPrace = async () => {
+  if (busy || waiting) return false;
+  closeDlg(); // nazwa i folder wpisane w okienku zostają przy dokumencie
+  const list = pages, seen = () => JSON.stringify([pages.map(({ dataUrl, ...p }) => p), doc, viewing]), was = seen();
+  await window.api.workBegin();
+  for (let i = 0; i < list.length; i++) if (list[i].dataUrl) await window.api.workPut(i, list[i].dataUrl);
+  if (previewImg) await window.api.workPut(-1, previewImg.dataUrl);
+  if (busy || waiting || pages !== list || seen() !== was) return false; // w międzyczasie coś się zmieniło
+  return window.api.workEnd({ pages: list.map(({ dataUrl, ...p }) => p), doc, viewing, region });
+};
+async function resumeWork() {
+  const w = await window.api.workGet(); if (!w) return;
+  const back = []; for (let i = 0; i < w.pages.length; i++) back.push({ ...w.pages[i], dataUrl: (await window.api.workImage(i)) || undefined });
+  const prev = await window.api.workImage(-1); if (prev) previewImg = { dataUrl: prev };
+  pages = back; doc = { ...freshDoc(), ...w.doc }; region = w.region || null;
+  viewing = typeof w.viewing === 'number' && pages[w.viewing] && pages[w.viewing].dataUrl ? w.viewing : 'preview';
+  showView();
+  // strony PDF, których podgląd nie zdążył się narysować przed zamknięciem
+  const later = new Map(); pages.forEach((p, i) => { if (p.kind === 'pdf' && Number.isInteger(p.page) && !p.dataUrl) later.set(p.path, [...(later.get(p.path) || []), i]); });
+  for (const at of later.values()) { const data = await window.api.workPdf(at[0]); if (data) drawPdf(data, at.map(i => pages[i])).catch(() => {}); }
+  await window.api.workDone();
+}
+
 // ---------- instrukcja „Jak to działa” (wspólna: pakersoft.com/pomoc) ----------
 $('howTo').onclick = () => {
   const title = T('Jak to działa');
@@ -383,6 +409,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   $('btnRotL').onclick = () => rotate(-1); $('btnRotR').onclick = () => rotate(1);
   $('btnClearSel').onclick = () => { region = null; drawSelection(); status(T('Skanowanie obejmie cały obszar.')); };
   refreshUi(); showView();
+  await resumeWork().catch(() => {});
   if (S.mock) status(T('Tryb symulacji – bez prawdziwego skanera.'));
   await loadScanners();
 });
