@@ -1,5 +1,5 @@
-## Scan by Paker 0.3.26
+## Scan by Paker 0.3.27
 
-Aktualizacja przy otwartym programie: niezapisane strony, ich kolejność, obroty i nazwa dokumentu zapisują się same, program się zamyka, a po aktualizacji otwiera się z tym samym. W czasie skanowania, zapisu i wyboru plików program nie da się zamknąć. Drugie uruchomienie pokazuje okno, które już jest otwarte.
+Program ma teraz te same kolory co strona PakerSoft.com, Menedżer Paker i Launcher: wspólne tło, karty i pomarańczowe wyróżnienie, w jasnym i ciemnym wyglądzie. Napisy są czytelniejsze.
 
-Updating while the program is open: unsaved pages, their order, rotation and the document name are kept, the program closes and comes back with the same content after the update. While scanning, saving or choosing files it refuses to close. Starting it a second time shows the window that is already open.
+The program now uses the same colours as PakerSoft.com, Paker Manager and the Launcher: a shared background, cards and orange accent, in both the light and dark look. Text is easier to read.

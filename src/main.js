@@ -56,7 +56,7 @@ function createWindow() {
   win = new BrowserWindow({
     width: 1180, height: 760, minWidth: 900, minHeight: 600,
     title: I18N.appName(curLang()), icon: path.join(__dirname, 'icon.png'),
-    backgroundColor: '#f3f5f9', autoHideMenuBar: true,
+    backgroundColor: '#f6f7fa', autoHideMenuBar: true,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false }
   });
   win.removeMenu();
